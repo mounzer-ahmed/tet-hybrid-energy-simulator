@@ -125,11 +125,12 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
     <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 9 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
-  <p class="build">نسخة 1 · 8 ديسمبر 2026 · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+  <p class="build">نسخة 3 · 8 ديسمبر 2026، 8:15 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
     <div id="facts" class="facts"></div>
+    <p class="cap strong" id="dayNote"></p>
     <p class="cap">اليوم المعروض متحسوب على آخر يوم من أربع أيام متكررة، عشان البطارية تبقى في حالة مستقرة.</p>
   </section>
 
@@ -1591,6 +1592,18 @@ var MODEL = (() => {
         return out;
     }
 
+    function dayNoteText() {
+        var d = day();
+        var demand = d.loadServed + d.unmet;
+        var gen = d.pvGen + d.windGen;
+        if (d.unmet < 1) {
+            return 'النهارده السيستم متوازن: الحمل عايز ' + nf(demand, 0) + ' وات ساعة والتوليد ' + nf(gen, 0) + ' وات ساعة، وكل الحمل اتغذّى.';
+        }
+        return 'النهارده السيستم مش متوازن: الحمل عايز ' + nf(demand, 0) + ' وات ساعة والتوليد ' + nf(gen, 0) +
+            ' وات ساعة، يعني نقص ' + nf(Math.max(0, demand - gen), 0) + ' وات ساعة في التوليد، و' + nf(d.unmet, 0) +
+            ' وات ساعة من الحمل مش اتغذّى. البطارية بتفضي والحمل بيقطع.';
+    }
+
     function factsHTML() {
         var d = day();
         var items = [
@@ -1761,6 +1774,8 @@ var MODEL = (() => {
 
     function renderDerived() {
         $('facts').innerHTML = factsHTML();
+        var dn = $('dayNote');
+        if (dn) dn.textContent = dayNoteText();
         $('eff').innerHTML = effHTML();
         var mo = monthsHTML();
         $('monthsFacts').innerHTML = mo.facts;
@@ -1968,4 +1983,4 @@ var MODEL = (() => {
 
 </script>
 </body>
-    </html>
+  </html>
