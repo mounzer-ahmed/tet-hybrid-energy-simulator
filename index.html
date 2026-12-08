@@ -131,7 +131,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <h2>النتيجة دلوقتي</h2>
     <div id="facts" class="facts"></div>
     <p class="cap strong" id="dayNote"></p>
-    <p class="cap">اليوم المعروض متحسوب على آخر يوم من أربع أيام متكررة، عشان البطارية تبقى في حالة مستقرة.</p>
+    <p class="cap" id="dayCaption"></p>
   </section>
 
   <section>
@@ -417,10 +417,10 @@ var MODEL = (() => {
   function sumParts(p) {
     return p.lamp1 + p.lamp2 + p.fan + p.usb + p.esp;
   }
-  function energyBattery(ah) {
+  function energyBattery(ah, soc0) {
     return {
       nom: ah * SYS.busV,
-      soc: 0.75,
+      soc: soc0 == null ? 0.75 : soc0,
       socMin: 0.5,
       // 50 % depth of discharge for deep-cycle lead-acid
       socMax: 1,
@@ -728,7 +728,7 @@ var MODEL = (() => {
     const dtMin = 5;
     const steps = buildSteps(month, n, ktDay, dtMin, params, seed, true);
     const sim = {
-      en: energyBattery(params.energyAh),
+      en: energyBattery(params.energyAh, params.socStart),
       pw: powerBattery(),
       acc: newAcc(),
       pslow: 0,
@@ -738,7 +738,8 @@ var MODEL = (() => {
     const series = [];
     const enMin = { v: 1 };
     const pwMin = { v: 1 };
-    for (let rep = 0; rep < 4; rep++) {
+    const reps = params.reps == null ? 4 : params.reps;
+    for (let rep = 0; rep < reps; rep++) {
       if (rep > 0) {
         sim.acc = newAcc();
         sim.pslow = 0;
@@ -869,9 +870,12 @@ var MODEL = (() => {
     return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   }
   function runAll(params) {
+    const oneDay = Object.assign({}, params, { reps: 1 });
+    const steadyParams = Object.assign({}, params, { reps: 4 });
     return {
-      clear: runDay(params, 4, 15, 0.7, 11),
-      cloudy: runDay(params, 12, 21, 0.3, 29),
+      clear: runDay(oneDay, 4, 15, 0.7, 11),
+      cloudy: runDay(oneDay, 12, 21, 0.3, 29),
+      steady: runDay(steadyParams, 4, 15, 0.7, 11),
       year: runYear(params),
       apr: runMonth(params, 4),
       jun: runMonth(params, 6)
@@ -897,7 +901,7 @@ var MODEL = (() => {
     var DEFAULTS = {
         lampW: 12, fanW: 15, usbW: 10, espW: 0.7,
         pvWp: 100, windW: 20, windScale: 1, loadScale: 1,
-        energyAh: 50, powerAh: 9,
+        energyAh: 50, powerAh: 9, socStart: 80,
         lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
         fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
     };
@@ -957,6 +961,7 @@ var MODEL = (() => {
             windScale: cfg.windScale,
             loadScale: cfg.loadScale,
             energyAh: cfg.energyAh,
+            socStart: cfg.socStart / 100,
             switches: sw,
             profile: state.profile
         };
@@ -1028,7 +1033,8 @@ var MODEL = (() => {
         ]},
         { group: 'البطاريات', items: [
             { key: 'energyAh', label: 'بطارية الطاقة (أمبير ساعة)', min: 5, max: 400, step: 1 },
-            { key: 'powerAh', label: 'بطارية القدرة (أمبير ساعة)', min: 1, max: 100, step: 1 }
+            { key: 'powerAh', label: 'بطارية القدرة (أمبير ساعة)', min: 1, max: 100, step: 1 },
+            { key: 'socStart', label: 'شحن البطارية أول اليوم (%)', min: 50, max: 100, step: 1 }
         ]}
     ];
 
@@ -1592,6 +1598,14 @@ var MODEL = (() => {
         return out;
     }
 
+    function dayCaptionText() {
+        var st = all().steady;
+        return 'اليوم المعروض يوم واحد في أبريل بيبدأ من شحن ' + nf(cfg.socStart, 0) +
+            '% اللي انت اختارته، وكل الأرقام فوق عن اليوم ده بالظبط. لو سبت السيستم شغال كل يوم بنفس الحمل، ' +
+            'الحالة المستقرة بتستقر على أرضية ' + nf(st.enSocMin * 100, 0) + '% وتبدأ اليوم منها: في الحالة المستقرة ' +
+            'الحمل اللي اتغذى ' + nf(st.loadServed, 0) + ' وات ساعة والناقص ' + nf(st.unmet, 0) + ' وات ساعة.';
+    }
+
     function dayNoteText() {
         var d = day();
         var demand = d.loadServed + d.unmet;
@@ -1776,8 +1790,11 @@ var MODEL = (() => {
         $('facts').innerHTML = factsHTML();
         var dn = $('dayNote');
         if (dn) dn.textContent = dayNoteText();
+        var dc = $('dayCaption');
+        if (dc) dc.textContent = dayCaptionText();
         $('eff').innerHTML = effHTML();
         var mo = monthsHTML();
+        $('monthsChoice').innerHTML = mo.choice;
         $('monthsFacts').innerHTML = mo.facts;
         $('monthsTable').innerHTML = mo.table;
         $('charts').innerHTML = chartsHTML();
