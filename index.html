@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>محاكي السيستم الهجين — بولي + هوا + بطاريتين 12 فولت</title>
+<meta name="description" content="محاكي ساعة بساعة لسيستم هجين 12 فولت: بولي 100 وات، توربين هوا، بطارية طاقة وبطارية قدرة، وأربع أحمال DC. كل الأرقام موديل مش قياس.">
+<style>
+:root {
+  --page: #fdfcfb;
+  --paper: #ffffff;
+  --soft: #f6f2ef;
+  --ink: #3f322e;
+  --ink-2: #5b4a44;
+  --ink-3: #8a7d76;
+  --ink-4: #b9aea7;
+  --hair: #e3dbd5;
+  --teal: #4f8a7b;
+  --teal-soft: #73a89a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--soft); }
+body {
+  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.card {
+  max-width: 760px;
+  margin: 0 auto;
+  background: var(--page);
+  padding: 22px 18px 40px;
+  min-height: 100vh;
+}
+@media (min-width: 820px) { .card { margin: 24px auto; border-radius: 20px; box-shadow: 0 2px 5px rgba(77,53,51,.08); min-height: 0; } }
+header h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.2px; }
+.fact { color: var(--ink-2); margin: 0 0 8px; font-size: 14px; }
+.intro { color: var(--ink-2); font-size: 14.5px; margin: 0 0 10px; }
+.build { font-size: 12px; color: var(--ink-3); margin: 0 0 18px; }
+section { margin: 0 0 26px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3.sub { font-size: 13.5px; color: var(--ink-2); margin: 18px 0 8px; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.fact { background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; padding: 9px 11px; }
+.fact-l { font-size: 12px; color: var(--ink-2); }
+.fact-v { font-size: 16px; font-weight: 600; margin-top: 2px; }
+.cap { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
+.cap.strong { color: var(--ink); }
+.nums { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.num { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--paper); border: 1px solid var(--hair); border-radius: 16px; padding: 8px 12px; }
+.num-label { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+.num-box { display: inline-flex; align-items: center; gap: 6px; }
+.val { width: 66px; text-align: center; font: inherit; font-size: 19px; font-weight: 600; color: var(--ink); background: transparent; border: none; border-bottom: 1px solid var(--hair); padding: 4px 0; }
+.val:focus { outline: none; border-bottom-color: var(--teal); }
+.step {
+  width: 46px; height: 46px; min-width: 46px; border-radius: 14px; border: none;
+  background: var(--teal-soft); color: #fff; font-size: 24px; font-weight: 600; line-height: 1;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.step:active { transform: scale(.94); background: var(--teal); }
+.reset { margin-top: 12px; min-height: 44px; padding: 8px 16px; font: inherit; font-size: 13.5px; color: var(--ink-2); background: var(--soft); border: 1px solid var(--hair); border-radius: 12px; cursor: pointer; }
+.scale { display: flex; align-items: center; gap: 12px; }
+.scale input { flex: 1; accent-color: var(--teal); height: 28px; }
+.scale-val { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { flex: 1 1 46%; min-height: 46px; padding: 8px 12px; font: inherit; font-size: 13.5px; color: var(--ink-2); background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; cursor: pointer; }
+.choice.on { background: var(--teal-soft); border-color: var(--teal-soft); color: #fff; font-weight: 600; }
+.live-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+#playBtn { min-height: 46px; padding: 8px 18px; font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: var(--teal-soft); border: none; border-radius: 12px; cursor: pointer; }
+.hour { font-size: 13px; color: var(--ink-2); }
+#scrub { width: 100%; accent-color: var(--teal); height: 30px; }
+.schematic { max-width: 480px; margin: 8px auto 0; }
+.schematic svg { display: block; width: 100%; height: auto; }
+.schematic g[role="button"] { cursor: pointer; }
+.status { font-size: 13.5px; color: var(--ink); background: var(--soft); border: 1px solid var(--hair); border-radius: 14px; padding: 10px 12px; margin: 12px 0 0; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
+.tbl th, .tbl td { padding: 8px 10px; text-align: start; border-top: 1px solid var(--hair); }
+.tbl thead th { background: var(--soft); font-weight: 600; color: var(--ink-2); border-top: none; }
+.tbl tbody th { font-weight: 500; color: var(--ink-2); }
+.chart { margin-bottom: 14px; }
+.chart-l { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+.chart svg { display: block; width: 100%; height: 120px; direction: ltr; }
+.rows { background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; padding: 2px 12px; }
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--hair); font-size: 13px; }
+.row:first-child { border-top: none; }
+.row-n { color: var(--ink-2); }
+.row-v { font-weight: 600; white-space: nowrap; }
+.row-v.wide { font-weight: 400; white-space: normal; text-align: end; color: var(--ink); }
+.note { background: var(--soft); border: 1px solid var(--hair); border-radius: 14px; padding: 12px; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+.plan-open { min-height: 46px; padding: 10px 18px; font: inherit; font-size: 14px; color: #fff; background: var(--teal-soft); border: none; border-radius: 12px; cursor: pointer; }
+footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; color: var(--ink-3); }
+/* الشيت */
+.sheet-back { position: fixed; inset: 0; background: rgba(37,31,33,.28); z-index: 60; }
+.sheet { position: fixed; z-index: 61; inset-inline: 0; bottom: 0; background: var(--page); border-radius: 20px 20px 0 0; padding: 16px 16px 22px; max-height: 78vh; overflow: auto; box-shadow: 0 -8px 24px rgba(77,53,51,.16); }
+@media (min-width: 820px) { .sheet { inset-inline: auto 32px; bottom: 32px; width: 390px; border-radius: 20px; } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-title { margin: 0; font-size: 18px; }
+.sheet-time { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.sheet-x { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--hair); background: var(--paper); font-size: 20px; color: var(--ink-2); cursor: pointer; }
+.sheet-rows { margin: 12px 0 0; }
+.sheet-row { display: flex; justify-content: space-between; gap: 18px; padding: 9px 0; border-top: 1px solid var(--hair); font-size: 13px; }
+.sheet-row:first-child { border-top: none; }
+.sheet-row dt { color: var(--ink-2); margin: 0; }
+.sheet-row dd { margin: 0; font-weight: 600; text-align: end; }
+.curve { margin-top: 14px; direction: ltr; }
+.curve-label { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; direction: rtl; }
+.curve svg { display: block; width: 100%; height: 110px; }
+/* البلان فيو */
+.plan-back { position: fixed; inset: 0; background: rgba(37,31,33,.35); z-index: 70; }
+.plan-wrap { position: fixed; inset: 3vh 2vw; z-index: 71; background: var(--page); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+.plan-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-2); }
+.plan-x { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--hair); background: var(--paper); font-size: 20px; color: var(--ink-2); cursor: pointer; }
+.plan-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px; }
+.plan-scroll svg { display: block; width: 1280px; height: 860px; max-width: none; }
+@media (max-width: 820px) { .plan-scroll svg { width: 900px; height: 605px; } }
+
+</style>
+</head>
+<body>
+<main class="card">
+  <header>
+    <h1>بالانس الطاقة وكفاءة السيستم الهجين</h1>
+    <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
+    <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 9 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
+  </header>
+  <p class="build">نسخة 1 · 8 ديسمبر 2026 · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+
+  <section>
+    <h2>النتيجة دلوقتي</h2>
+    <div id="facts" class="facts"></div>
+    <p class="cap">اليوم المعروض متحسوب على آخر يوم من أربع أيام متكررة، عشان البطارية تبقى في حالة مستقرة.</p>
+  </section>
+
+  <section>
+    <h2>الكفاءة</h2>
+    <div id="eff" class="facts"></div>
+    <p class="cap">كفاءة التحويل بتحسب اللي دخل السيستم فعلاً، والكفاءة الكلية بتحسب الطاقة المترمية فاقد كمان.</p>
+  </section>
+
+  <section>
+    <h2>التحكم</h2>
+    <div id="controls"></div>
+  </section>
+
+  <section>
+    <h2>الرسم الحي</h2>
+    <div class="live-bar">
+      <button type="button" id="playBtn" data-act="play">▶ شغّل اليوم</button>
+      <span class="hour">الساعة من اليوم المعروض <b id="hourOut">22:00</b></span>
+    </div>
+    <input id="scrub" type="range" min="0" max="23.99" step="0.05" value="22" aria-label="الساعة من اليوم">
+    <div id="schematic" class="schematic"></div>
+    <p id="status" class="status"></p>
+    <p class="cap">دوس على أي عنصر في الرسمة (البانل، التوربين، بطارية، لمبة، المروحة، الباص) تشوف تفاصيله للساعة اللي واقفة عليها. والمفاتيح اللي تحت كل حمل والبطاريات بتفصل الفرع بجد.</p>
+  </section>
+
+  <section>
+    <h2>الشهور</h2>
+    <div id="monthsChoice"></div>
+    <div id="monthsFacts" class="facts" style="margin-top:10px"></div>
+    <div id="monthsTable" style="margin-top:12px"></div>
+    <p class="cap">كل شهر متحسوب بخطوة ربع ساعة من أول يوم لآخره، والشحن الابتدائي 60%. الأرقام فوق بتنطبق على الشهور كمان.</p>
+  </section>
+
+  <section>
+    <h2>على مدار اليوم</h2>
+    <div id="charts"></div>
+  </section>
+
+  <section>
+    <h2>الفاقد فين</h2>
+    <div id="loss" class="rows"></div>
+  </section>
+
+  <section>
+    <h2>الجدول الكامل</h2>
+    <div id="fullTable"></div>
+    <p class="cap">السنة محسوبة بخطوة ربع ساعة، واليوم بخطوة خمس دقايق.</p>
+  </section>
+
+  <section>
+    <h2>الرسمة الكاملة للسيستم</h2>
+    <button type="button" class="plan-open" data-plan-open="1">⤢ افتح الرسمة الكاملة</button>
+    <p class="cap">كل مصدر، الباص، البطاريتين وكونفرتراتهم، الأحمال بفيوزاتهم ومفاتيحهم، وESP32 بأربع قنوات قياس.</p>
+  </section>
+
+  <section>
+    <h2>الافتراضات</h2>
+    <div id="assumptions" class="rows"></div>
+    <p class="note">الأرقام دي موديل، مش قياس. الشمس والهوا والحرارة متوسطات من NASA POWER لخلية قريبة، مش قياس على المكان نفسه. لو عندك قراءات من محطة أرصاد أو من الإضاءة اللي عندك، عدّل الأرقام من فوق أو غيّرها في الكود.</p>
+  </section>
+
+  <footer>© 2026 Mounzer Ahmed — MIT License. الموديل مفتوح المصدر، وكل الأرقام محسوبة في المتصفح.</footer>
+</main>
+<div id="sheetHost"></div>
+<div id="planHost"></div>
+<script>
+var MODEL = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // tet-sim/src/model.ts
+  var model_exports = {};
+  __export(model_exports, {
+    ALL_ON: () => ALL_ON,
+    SYS: () => SYS,
+    fuseLabel: () => fuseLabel,
+    loadParts: () => loadParts,
+    monthName: () => monthName,
+    pointAt: () => pointAt,
+    runAll: () => runAll,
+    runDay: () => runDay,
+    runMonth: () => runMonth,
+    runYear: () => runYear
+  });
+  var SYS = {
+    lat: 30.03,
+    // New Administrative Capital
+    lon: 31.75,
+    tz: 2,
+    tilt: 30,
+    // about the site latitude, facing south
+    albedo: 0.2,
+    // PV module (100 Wp monocrystalline, 0.65 m2, 15.4 % efficiency at STC)
+    pvAreaPerWp: 65e-4,
+    pvEtaStc: 0.154,
+    pvTempCoeff: -4e-3,
+    noct: 45,
+    etaMppt: 0.95,
+    // Wind turbine (small PMSG, 0.8 m rotor)
+    rotorArea: 0.5,
+    cp: 0.3,
+    vCutIn: 3,
+    vRated: 10.5,
+    vCutOut: 16,
+    pWindRated: 100,
+    etaWindConv: 0.85,
+    // bridge rectifier + boost
+    windBusLimit: 72,
+    // 6 A at 12 V, the boost current limit on the diagram
+    busV: 12,
+    // Power battery capacity (Ah). The energy battery comes in through Params.
+    powerAh: 9,
+    // One ESP32 on its own access point, four INA219 channels.
+    espIp: "192.168.4.1",
+    inaChannels: [
+      { id: "S1", label: "\u0627\u0644\u0628\u0648\u0644\u064A: \u0627\u0644\u062C\u0647\u062F \u0648\u0627\u0644\u062A\u064A\u0627\u0631" },
+      { id: "S2", label: "\u0627\u0644\u0647\u0648\u0627: \u0627\u0644\u062C\u0647\u062F \u0648\u0627\u0644\u062A\u064A\u0627\u0631" },
+      { id: "S3", label: "\u0628\u0637\u0627\u0631\u064A\u0629 \u0627\u0644\u0637\u0627\u0642\u0629: \u0627\u0644\u062C\u0647\u062F \u0648\u0627\u0644\u062A\u064A\u0627\u0631" },
+      { id: "S4", label: "\u0627\u0644\u0623\u062D\u0645\u0627\u0644: \u0627\u0644\u062C\u0647\u062F \u0648\u0627\u0644\u062A\u064A\u0627\u0631\u060C \u0648\u0645\u0646\u0647\u0627 \u062C\u0647\u062F \u0627\u0644\u0628\u0627\u0635" }
+    ],
+    // On/off hours of each load in the scheduled profile (24 = midnight).
+    sched: {
+      lamp1: [18, 24],
+      lamp2: [18, 24],
+      fan: [11, 19],
+      usb: [19, 23]
+    },
+    // Site wind at 10 m: 2.9 m/s at 2 m (NASA POWER cell 30.00 N, 31.25 E)
+    // raised with a 1/7 power law to 3.65 m/s, Weibull k = 2 -> c = 4.12 m/s
+    weibullC: 4.12,
+    weibullK: 2,
+    // Load ratings: the single place these numbers live. Everything else reads them.
+    lampW: 12,
+    // per lamp, watts
+    fanW: 15,
+    usbW: 10,
+    // Monitoring electronics (ESP32, INA219 sensors, OLED)
+    electronicsW: 0.7,
+    tauSplitMin: 30
+    // low-pass that decides slow (energy battery) vs fast (power battery)
+  };
+  var ALL_ON = { lamp1: true, lamp2: true, fan: true, usb: true, energy: true, power: true };
+  var RAD = Math.PI / 180;
+  var MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+  var DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var KT_MONTH = [0.588, 0.595, 0.636, 0.648, 0.671, 0.696, 0.689, 0.678, 0.679, 0.649, 0.616, 0.582];
+  var TMIN = [6, 7, 9.3, 12.6, 16.8, 19.8, 21.4, 21.7, 19.7, 16.8, 12.4, 8.2];
+  var TMAX = [18.2, 20.5, 24.8, 29.2, 33.9, 37.3, 38.5, 38.1, 35.3, 30.5, 24.9, 19.9];
+  function dayOfYear(month, day) {
+    let n = day;
+    for (let m = 0; m < month - 1; m++) n += DAYS_IN_MONTH[m];
+    return n;
+  }
+  function declination(n) {
+    return 23.45 * Math.sin(2 * Math.PI * (284 + n) / 365) * RAD;
+  }
+  function equationOfTime(n) {
+    const b = 2 * Math.PI * (n - 81) / 364;
+    return 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  }
+  function hourAngle(hour, n) {
+    const solar = hour + (4 * (SYS.lon - 15 * SYS.tz) + equationOfTime(n)) / 60;
+    return 15 * (solar - 12) * RAD;
+  }
+  function cosZenith(hour, n) {
+    const phi = SYS.lat * RAD;
+    const d = declination(n);
+    const w = hourAngle(hour, n);
+    return Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(w);
+  }
+  function cosIncidence(hour, n) {
+    const phi = SYS.lat * RAD;
+    const d = declination(n);
+    const b = SYS.tilt * RAD;
+    const w = hourAngle(hour, n);
+    return Math.sin(d) * Math.sin(phi - b) + Math.cos(d) * Math.cos(phi - b) * Math.cos(w);
+  }
+  function extraterrestrial(n) {
+    return 1367 * (1 + 0.033 * Math.cos(2 * Math.PI * n / 365));
+  }
+  function ghiClear(cz) {
+    if (cz <= 0.02) return 0;
+    return 1098 * cz * Math.exp(-0.059 / cz);
+  }
+  function airTemp(month, hour) {
+    const mean = (TMIN[month - 1] + TMAX[month - 1]) / 2;
+    const amp = (TMAX[month - 1] - TMIN[month - 1]) / 2;
+    return mean + amp * Math.sin(2 * Math.PI * (hour - 9.5) / 24);
+  }
+  function diffuseFraction(kt) {
+    if (kt <= 0.22) return 1 - 0.09 * kt;
+    if (kt <= 0.8) return 0.9511 - 0.1604 * kt + 4.388 * kt * kt - 16.638 * kt ** 3 + 12.336 * kt ** 4;
+    return 0.165;
+  }
+  function poaForHour(hour, n, month, scale) {
+    const cz = cosZenith(hour, n);
+    if (cz <= 0.02) return 0;
+    const ghi = ghiClear(cz) * scale;
+    const g0 = extraterrestrial(n) * cz;
+    const kt = Math.min(1, ghi / Math.max(g0, 1));
+    const df = diffuseFraction(kt);
+    const dhi = ghi * df;
+    const dni = (ghi - dhi) / Math.max(cz, 0.02);
+    const ci = Math.max(0, cosIncidence(hour, n));
+    const tiltCos = Math.cos(SYS.tilt * RAD);
+    return dni * ci + dhi * ((1 + tiltCos) / 2) + ghi * SYS.albedo * ((1 - tiltCos) / 2);
+  }
+  function dayScale(n, month, ktDay) {
+    let clear = 0;
+    let extra = 0;
+    for (let h = 0; h < 24; h++) {
+      const cz = cosZenith(h + 0.5, n);
+      if (cz <= 0.02) continue;
+      clear += ghiClear(cz);
+      extra += extraterrestrial(n) * cz;
+    }
+    if (clear <= 0 || extra <= 0) return 0;
+    return Math.min(1, ktDay * extra / clear);
+  }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = a + 1831565813 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function normalCdf(z) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  }
+  function windFromNormal(z, month, hour, scale) {
+    const u = Math.min(0.9995, Math.max(5e-4, normalCdf(z)));
+    const base = SYS.weibullC * Math.pow(-Math.log(1 - u), 1 / SYS.weibullK);
+    const diurnal = 1 + 0.18 * Math.sin(2 * Math.PI * (hour - 14) / 24);
+    return Math.max(0, base * diurnal * scale);
+  }
+  function turbinePower(v, temp) {
+    if (v < SYS.vCutIn || v > SYS.vCutOut) return 0;
+    const rho = 1.225 * (288.15 / (273.15 + temp));
+    let p = 0.5 * rho * SYS.rotorArea * SYS.cp * v ** 3;
+    p = Math.min(p, SYS.pWindRated);
+    if (v > 12) p *= Math.max(0.35, 1 - (v - 12) / 12);
+    return p;
+  }
+  var FUSE_SIZES = [1, 2, 3, 5, 7.5, 10];
+  function fuseLabel(watts, volts = SYS.busV) {
+    var _a;
+    const amps = watts / volts;
+    const size = (_a = FUSE_SIZES.find((f) => f >= amps * 1.1)) != null ? _a : FUSE_SIZES[FUSE_SIZES.length - 1];
+    return `${size} A`;
+  }
+  function loadParts(hour, month, scale, sw, profile = "schedule") {
+    const on = (k) => !sw || sw[k];
+    const always = profile === "always";
+    const inWindow = (w) => w[1] > w[0] ? hour >= w[0] && hour < w[1] : hour >= w[0] || hour < w[1];
+    const lamp1 = on("lamp1") && (always || inWindow(SYS.sched.lamp1)) ? SYS.lampW * scale : 0;
+    const lamp2 = on("lamp2") && (always || inWindow(SYS.sched.lamp2)) ? SYS.lampW * scale : 0;
+    const fan = on("fan") && (always || inWindow(SYS.sched.fan)) ? SYS.fanW * scale : 0;
+    const usb = on("usb") && (always || inWindow(SYS.sched.usb)) ? SYS.usbW * scale : 0;
+    return { lamp1, lamp2, fan, usb, esp: SYS.electronicsW * scale };
+  }
+  function sumParts(p) {
+    return p.lamp1 + p.lamp2 + p.fan + p.usb + p.esp;
+  }
+  function energyBattery(ah) {
+    return {
+      nom: ah * SYS.busV,
+      soc: 0.75,
+      socMin: 0.5,
+      // 50 % depth of discharge for deep-cycle lead-acid
+      socMax: 1,
+      etaC: 0.92,
+      etaD: 0.95,
+      etaConv: 0.95,
+      pChMax: 120,
+      pDisMax: 240,
+      sdPerHour: 28e-6
+      // about 2 % a month
+    };
+  }
+  function powerBattery() {
+    return {
+      nom: SYS.powerAh * SYS.busV,
+      soc: 0.85,
+      socMin: 0.3,
+      // 70 % usable for the high-rate AGM
+      socMax: 1,
+      etaC: 0.9,
+      etaD: 0.93,
+      etaConv: 0.9,
+      pChMax: 180,
+      pDisMax: 240,
+      sdPerHour: 42e-6
+      // about 3 % a month
+    };
+  }
+  function newAcc() {
+    return {
+      enCh: 0,
+      enDis: 0,
+      enConvLoss: 0,
+      enBattLoss: 0,
+      enSdLoss: 0,
+      pwCh: 0,
+      pwDis: 0,
+      pwConvLoss: 0,
+      pwBattLoss: 0,
+      pwSdLoss: 0,
+      dumped: 0,
+      unmet: 0,
+      loadServed: 0,
+      pvGen: 0,
+      pvBus: 0,
+      windGen: 0,
+      windConv: 0,
+      windClip: 0,
+      unmetMinutes: 0,
+      floorMinutes: 0
+    };
+  }
+  function charge(b, pReq, dtH) {
+    if (pReq <= 0) return 0;
+    const headroom = (b.socMax - b.soc) * b.nom / dtH;
+    const pBus = Math.max(0, Math.min(pReq, b.pChMax, headroom / (b.etaConv * b.etaC)));
+    const terminal = pBus * b.etaConv;
+    const stored = terminal * b.etaC;
+    b.soc += stored * dtH / b.nom;
+    return pBus;
+  }
+  function discharge(b, pReq, dtH) {
+    if (pReq <= 0) return 0;
+    const available = (b.soc - b.socMin) * b.nom / dtH;
+    const pBus = Math.max(0, Math.min(pReq, b.pDisMax, available * b.etaConv * b.etaD));
+    const terminal = pBus / b.etaConv;
+    const taken = terminal / b.etaD;
+    b.soc -= taken * dtH / b.nom;
+    return pBus;
+  }
+  function runSteps(steps, sim, onStep) {
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const en = sim.en;
+      const pw = sim.pw;
+      const acc = sim.acc;
+      let fEn = 0;
+      let fPw = 0;
+      let fDump = 0;
+      let fUnmet = 0;
+      const enSd = sim.enOn ? en.soc * en.nom * en.sdPerHour * s.dtH : 0;
+      const pwSd = sim.pwOn ? pw.soc * pw.nom * pw.sdPerHour * s.dtH : 0;
+      if (sim.enOn) {
+        en.soc -= enSd / en.nom;
+        acc.enSdLoss += enSd;
+      }
+      if (sim.pwOn) {
+        pw.soc -= pwSd / pw.nom;
+        acc.pwSdLoss += pwSd;
+      }
+      acc.pvBus += s.pvBus * s.dtH;
+      acc.windConv += s.windBus * s.dtH;
+      const net = s.pvBus + s.windBus - s.load;
+      const alpha = 1 - Math.exp(-s.dtH * 60 / SYS.tauSplitMin);
+      sim.pslow += alpha * (net - sim.pslow);
+      const fast = net - sim.pslow;
+      let surplus = 0;
+      let deficit = 0;
+      const slow = sim.pslow;
+      if (!sim.enOn) {
+        if (slow > 0) surplus += slow;
+        else deficit += -slow;
+      } else if (slow > 0) {
+        const taken = charge(en, slow, s.dtH);
+        acc.enCh += taken * s.dtH;
+        acc.enConvLoss += taken * (1 - en.etaConv) * s.dtH;
+        acc.enBattLoss += taken * en.etaConv * (1 - en.etaC) * s.dtH;
+        fEn += taken;
+        surplus = slow - taken;
+      } else if (slow < 0) {
+        const given = discharge(en, -slow, s.dtH);
+        acc.enDis += given * s.dtH;
+        acc.enConvLoss += given * (1 / en.etaConv - 1) * s.dtH;
+        acc.enBattLoss += given / en.etaConv * (1 / en.etaD - 1) * s.dtH;
+        fEn -= given;
+        deficit = -slow - given;
+      }
+      if (!sim.pwOn) {
+        if (fast > 0) surplus += fast;
+        else deficit += -fast;
+      } else if (fast > 0) {
+        const taken = charge(pw, fast, s.dtH);
+        acc.pwCh += taken * s.dtH;
+        acc.pwConvLoss += taken * (1 - pw.etaConv) * s.dtH;
+        acc.pwBattLoss += taken * pw.etaConv * (1 - pw.etaC) * s.dtH;
+        fPw += taken;
+        surplus += fast - taken;
+      } else if (fast < 0) {
+        const given = discharge(pw, -fast, s.dtH);
+        acc.pwDis += given * s.dtH;
+        acc.pwConvLoss += given * (1 / pw.etaConv - 1) * s.dtH;
+        acc.pwBattLoss += given / pw.etaConv * (1 / pw.etaD - 1) * s.dtH;
+        fPw -= given;
+        deficit += -fast - given;
+      }
+      let net2 = surplus - deficit;
+      if (net2 > 1e-3) {
+        if (sim.pwOn) {
+          const taken = charge(pw, net2, s.dtH);
+          acc.pwCh += taken * s.dtH;
+          acc.pwConvLoss += taken * (1 - pw.etaConv) * s.dtH;
+          acc.pwBattLoss += taken * pw.etaConv * (1 - pw.etaC) * s.dtH;
+          fPw += taken;
+          net2 -= taken;
+        }
+        if (net2 > 1e-3 && sim.enOn) {
+          const taken2 = charge(en, net2, s.dtH);
+          acc.enCh += taken2 * s.dtH;
+          acc.enConvLoss += taken2 * (1 - en.etaConv) * s.dtH;
+          acc.enBattLoss += taken2 * en.etaConv * (1 - en.etaC) * s.dtH;
+          fEn += taken2;
+          net2 -= taken2;
+        }
+        if (net2 > 0) {
+          acc.dumped += net2 * s.dtH;
+          fDump += net2;
+        }
+      } else if (net2 < -1e-3) {
+        if (sim.pwOn) {
+          const given = discharge(pw, -net2, s.dtH);
+          acc.pwDis += given * s.dtH;
+          acc.pwConvLoss += given * (1 / pw.etaConv - 1) * s.dtH;
+          acc.pwBattLoss += given / pw.etaConv * (1 / pw.etaD - 1) * s.dtH;
+          fPw -= given;
+          net2 += given;
+        }
+        if (net2 < -1e-3 && sim.enOn) {
+          const given2 = discharge(en, -net2, s.dtH);
+          acc.enDis += given2 * s.dtH;
+          acc.enConvLoss += given2 * (1 / en.etaConv - 1) * s.dtH;
+          acc.enBattLoss += given2 / en.etaConv * (1 / en.etaD - 1) * s.dtH;
+          fEn -= given2;
+          net2 += given2;
+        }
+        if (net2 < 0) {
+          acc.unmet += -net2 * s.dtH;
+          acc.unmetMinutes += s.dtH * 60;
+          fUnmet += -net2;
+        }
+      }
+      acc.loadServed += (s.load + Math.min(0, net2)) * s.dtH;
+      if (sim.enOn && en.soc <= en.socMin + 2e-3) acc.floorMinutes += s.dtH * 60;
+      if (onStep) onStep(s, sim, i, { en: fEn, pw: fPw, dump: fDump, unmet: fUnmet });
+    }
+  }
+  function buildSteps(month, n, ktDay, dtMin, params, seed, normalizeWind) {
+    const scale = dayScale(n, month, ktDay);
+    const stepsPerHour = 60 / dtMin;
+    const count = 24 * stepsPerHour;
+    const rand = mulberry32(seed);
+    let z = 0;
+    const rho = Math.pow(0.92, dtMin / 60);
+    const sq = Math.sqrt(1 - rho * rho);
+    const speeds = [];
+    for (let i = 0; i < count; i++) {
+      const u1 = Math.max(1e-9, rand());
+      const u2 = rand();
+      const g = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      z = rho * z + sq * g;
+      speeds.push(windFromNormal(z, month, i / stepsPerHour, params.windScale));
+    }
+    if (normalizeWind) {
+      const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+      const target = SYS.weibullC * 0.8862 * params.windScale;
+      if (mean > 0.2) {
+        const f = target / mean;
+        for (let i = 0; i < speeds.length; i++) speeds[i] = Math.min(28, speeds[i] * f);
+      }
+    }
+    const steps = [];
+    for (let i = 0; i < count; i++) {
+      const hour = Math.floor(i / stepsPerHour);
+      const lp = loadParts(hour, month, params.loadScale, params.switches, params.profile);
+      const poa = poaForHour(hour + 0.5, n, month, scale);
+      const temp = airTemp(month, hour + 0.5);
+      const cell = temp + (SYS.noct - 20) / 800 * poa;
+      const area = params.pvWp * SYS.pvAreaPerWp;
+      const pdc = Math.max(0, poa * area * SYS.pvEtaStc * (1 + SYS.pvTempCoeff * (cell - 25)));
+      const pvBus = pdc * SYS.etaMppt;
+      const mech = turbinePower(speeds[i], temp);
+      const convIn = Math.min(mech, SYS.windBusLimit / SYS.etaWindConv);
+      steps.push({
+        dtH: dtMin / 60,
+        pvBus,
+        windBus: convIn * SYS.etaWindConv,
+        load: sumParts(lp),
+        parts: lp,
+        mech,
+        clip: mech - convIn
+      });
+    }
+    return steps;
+  }
+  function finish(acc, sim, hours) {
+    const pvGen = acc.pvBus / SYS.etaMppt;
+    const windGen = acc.windGen;
+    const lossPv = pvGen - acc.pvBus;
+    const lossWind = acc.windConv * (1 / SYS.etaWindConv - 1) + acc.windClip;
+    const etaEnergy = acc.enCh > 0 ? acc.enDis / acc.enCh : 0;
+    const etaPower = acc.pwCh > 0 ? acc.pwDis / acc.pwCh : 0;
+    const usedLosses = acc.enConvLoss + acc.enBattLoss + acc.enSdLoss + acc.pwConvLoss + acc.pwBattLoss + acc.pwSdLoss;
+    return {
+      hours,
+      pvGen,
+      windGen,
+      windClip: acc.windClip,
+      lossPv,
+      lossWind,
+      loadServed: acc.loadServed,
+      unmet: acc.unmet,
+      dumped: acc.dumped,
+      enCh: acc.enCh,
+      enDis: acc.enDis,
+      enConvLoss: acc.enConvLoss,
+      enBattLoss: acc.enBattLoss,
+      enSdLoss: acc.enSdLoss,
+      enSocMin: sim.en.soc,
+      enSocEnd: sim.en.soc,
+      pwCh: acc.pwCh,
+      pwDis: acc.pwDis,
+      pwConvLoss: acc.pwConvLoss,
+      pwBattLoss: acc.pwBattLoss,
+      pwSdLoss: acc.pwSdLoss,
+      pwSocMin: sim.pw.soc,
+      pwSocEnd: sim.pw.soc,
+      etaEnergy,
+      etaPower,
+      etaTotal: pvGen + windGen > 0 ? acc.loadServed / (pvGen + windGen) : 0,
+      etaUsed: acc.loadServed + usedLosses > 0 ? acc.loadServed / (acc.loadServed + usedLosses) : 0
+    };
+  }
+  function pointAt(series, hour) {
+    const n = series.length;
+    const x = Math.max(0, Math.min(24 - 1e-6, hour));
+    const idx = Math.min(n - 2, Math.max(0, Math.floor(x * 12)));
+    const a = series[idx];
+    const b = series[idx + 1] || a;
+    const f = Math.max(0, Math.min(1, x * 12 - idx));
+    const L = (u, v) => u + (v - u) * f;
+    const pa = a.parts;
+    const pb = b.parts;
+    return {
+      t: x,
+      pv: L(a.pv, b.pv),
+      wind: L(a.wind, b.wind),
+      load: L(a.load, b.load),
+      socEn: L(a.socEn, b.socEn),
+      socPw: L(a.socPw, b.socPw),
+      enFlow: L(a.enFlow, b.enFlow),
+      pwFlow: L(a.pwFlow, b.pwFlow),
+      dump: L(a.dump, b.dump),
+      unmet: L(a.unmet, b.unmet),
+      parts: {
+        lamp1: L(pa.lamp1, pb.lamp1),
+        lamp2: L(pa.lamp2, pb.lamp2),
+        fan: L(pa.fan, pb.fan),
+        usb: L(pa.usb, pb.usb),
+        esp: L(pa.esp, pb.esp)
+      }
+    };
+  }
+  function runDay(params, month, day, ktDay, seed) {
+    var _a, _b;
+    const n = dayOfYear(month, day);
+    const dtMin = 5;
+    const steps = buildSteps(month, n, ktDay, dtMin, params, seed, true);
+    const sim = {
+      en: energyBattery(params.energyAh),
+      pw: powerBattery(),
+      acc: newAcc(),
+      pslow: 0,
+      enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
+      pwOn: ((_b = params.switches) == null ? void 0 : _b.power) !== false
+    };
+    const series = [];
+    const enMin = { v: 1 };
+    const pwMin = { v: 1 };
+    for (let rep = 0; rep < 4; rep++) {
+      if (rep > 0) {
+        sim.acc = newAcc();
+        sim.pslow = 0;
+      }
+      enMin.v = 1;
+      pwMin.v = 1;
+      series.length = 0;
+      runSteps(steps, sim, (s, _sim, i, flow) => {
+        sim.acc.windGen += s.mech * s.dtH;
+        sim.acc.windClip += s.clip * s.dtH;
+        if (sim.en.soc < enMin.v) enMin.v = sim.en.soc;
+        if (sim.pw.soc < pwMin.v) pwMin.v = sim.pw.soc;
+        series.push({
+          t: i * s.dtH,
+          pv: s.pvBus,
+          wind: s.windBus,
+          load: s.load,
+          socEn: sim.en.soc * 100,
+          socPw: sim.pw.soc * 100,
+          enFlow: flow.en,
+          pwFlow: flow.pw,
+          dump: flow.dump,
+          unmet: flow.unmet,
+          parts: s.parts
+        });
+      });
+    }
+    const base = finish(sim.acc, sim, 24);
+    return {
+      ...base,
+      enSocMin: enMin.v,
+      pwSocMin: pwMin.v,
+      series,
+      monthly: [],
+      unmetHours: sim.acc.unmetMinutes / 60,
+      floorHours: sim.acc.floorMinutes / 60
+    };
+  }
+  function runYear(params) {
+    var _a, _b;
+    const dtMin = 15;
+    const sim = {
+      en: energyBattery(params.energyAh),
+      pw: powerBattery(),
+      acc: newAcc(),
+      pslow: 0,
+      enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
+      pwOn: ((_b = params.switches) == null ? void 0 : _b.power) !== false
+    };
+    sim.en.soc = 0.6;
+    const rand = mulberry32(20261208);
+    const monthly = MONTHS.map((label) => ({ label, gen: 0, load: 0 }));
+    let enMin = 1;
+    let pwMin = 1;
+    for (let month = 1; month <= 12; month++) {
+      for (let day = 1; day <= DAYS_IN_MONTH[month - 1]; day++) {
+        const n = dayOfYear(month, day);
+        const spread = Math.exp(0.18 * gauss(rand) - 0.5 * 0.18 * 0.18);
+        const ktDay = Math.min(1.02, Math.max(0.22, KT_MONTH[month - 1] * spread));
+        const steps = buildSteps(month, n, ktDay, dtMin, params, (month * 100 + day) * 7919, false);
+        const pvBefore = sim.acc.pvBus;
+        const windBefore = sim.acc.windGen;
+        const loadBefore = sim.acc.loadServed;
+        runSteps(steps, sim, (s, _sim, _i, flow) => {
+          sim.acc.windGen += s.mech * s.dtH;
+          sim.acc.windClip += s.clip * s.dtH;
+          if (sim.en.soc < enMin) enMin = sim.en.soc;
+          if (sim.pw.soc < pwMin) pwMin = sim.pw.soc;
+        });
+        const idx = month - 1;
+        monthly[idx].gen += sim.acc.pvBus - pvBefore + (sim.acc.windGen - windBefore);
+        monthly[idx].load += sim.acc.loadServed - loadBefore;
+      }
+    }
+    const base = finish(sim.acc, sim, 8760);
+    return {
+      ...base,
+      enSocMin: enMin,
+      pwSocMin: pwMin,
+      series: [],
+      monthly,
+      unmetHours: sim.acc.unmetMinutes / 60,
+      floorHours: sim.acc.floorMinutes / 60
+    };
+  }
+  function runMonth(params, month) {
+    var _a, _b;
+    const dtMin = 15;
+    const sim = {
+      en: energyBattery(params.energyAh),
+      pw: powerBattery(),
+      acc: newAcc(),
+      pslow: 0,
+      enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
+      pwOn: ((_b = params.switches) == null ? void 0 : _b.power) !== false
+    };
+    sim.en.soc = 0.6;
+    const rand = mulberry32(20261208 + month * 31);
+    let enMin = 1;
+    let pwMin = 1;
+    const days = DAYS_IN_MONTH[month - 1];
+    for (let day = 1; day <= days; day++) {
+      const n = dayOfYear(month, day);
+      const spread = Math.exp(0.18 * gauss(rand) - 0.5 * 0.18 * 0.18);
+      const ktDay = Math.min(1.02, Math.max(0.22, KT_MONTH[month - 1] * spread));
+      const steps = buildSteps(month, n, ktDay, dtMin, params, (month * 100 + day) * 7919, false);
+      runSteps(steps, sim, (s, _sim, _i) => {
+        sim.acc.windGen += s.mech * s.dtH;
+        sim.acc.windClip += s.clip * s.dtH;
+        if (sim.en.soc < enMin) enMin = sim.en.soc;
+        if (sim.pw.soc < pwMin) pwMin = sim.pw.soc;
+      });
+    }
+    const base = finish(sim.acc, sim, days * 24);
+    return {
+      ...base,
+      enSocMin: enMin,
+      pwSocMin: pwMin,
+      series: [],
+      monthly: [],
+      unmetHours: sim.acc.unmetMinutes / 60,
+      floorHours: sim.acc.floorMinutes / 60
+    };
+  }
+  function gauss(rand) {
+    const u1 = Math.max(1e-9, rand());
+    const u2 = rand();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+  function runAll(params) {
+    return {
+      clear: runDay(params, 4, 15, 0.7, 11),
+      cloudy: runDay(params, 12, 21, 0.3, 29),
+      year: runYear(params),
+      apr: runMonth(params, 4),
+      jun: runMonth(params, 6)
+    };
+  }
+  var monthName = (m) => MONTHS[m - 1];
+  return __toCommonJS(model_exports);
+})();
+
+</script>
+<script>
+/* ==========================================================================
+   محاكي السيستم الهجين (بولي + هوا + بطاريتين) — 12 فولت DC
+   الموديل كله في الملف ده: بيحسب ساعة بساعة، ومفيش أي اتصال بالنت.
+   ========================================================================== */
+(function () {
+    'use strict';
+
+    var SYS = MODEL.SYS;
+    var runAll = MODEL.runAll;
+    var ALL_ON = MODEL.ALL_ON;
+
+    var DEFAULTS = {
+        lampW: 12, fanW: 15, usbW: 10, espW: 0.7,
+        pvWp: 100, windScale: 1, loadScale: 1,
+        energyAh: 50, powerAh: 9,
+        lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
+        fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
+    };
+
+    var cfg = {};
+    Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
+
+    var state = {
+        profile: 'schedule',
+        scenario: 'clear',
+        monthKey: 'apr',
+        hour: 22,
+        playing: false,
+        sel: null,
+        planOpen: false
+    };
+    var sw = { lamp1: true, lamp2: true, fan: true, usb: true, energy: true, power: true };
+
+    var nf = function (v, d) {
+        d = d || 0;
+        return Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    };
+    var pct = function (v, d) { return nf(v * 100, d || 0) + '%'; };
+    var toKwh = function (v) { return nf(v / 1000, 1); };
+    var clock = function (t) {
+        var h = Math.floor(t);
+        var m = Math.round((t - h) * 60);
+        if (m === 60) { h += 1; m = 0; }
+        return String(h % 24).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    };
+    var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var r1 = function (v) { return Math.round(v * 10) / 10; };
+    var fmtW = function (v) { var s = r1(v).toFixed(1); return (s.slice(-2) === '.0' ? s.slice(0, -2) : s) + ' وات'; };
+
+    /* ---------- الموديل: أي تغيير في الأرقام يروح على SYS قبل الحساب ---------- */
+    var cache = null;
+    var cacheKey = '';
+
+    function applyCfg() {
+        SYS.lampW = cfg.lampW;
+        SYS.fanW = cfg.fanW;
+        SYS.usbW = cfg.usbW;
+        SYS.electronicsW = cfg.espW;
+        SYS.powerAh = cfg.powerAh;
+        SYS.sched = {
+            lamp1: [cfg.lamp1On, cfg.lamp1Off],
+            lamp2: [cfg.lamp2On, cfg.lamp2Off],
+            fan: [cfg.fanOn, cfg.fanOff],
+            usb: [cfg.usbOn, cfg.usbOff]
+        };
+    }
+
+    function params() {
+        return {
+            pvWp: cfg.pvWp,
+            windScale: cfg.windScale,
+            loadScale: cfg.loadScale,
+            energyAh: cfg.energyAh,
+            switches: sw,
+            profile: state.profile
+        };
+    }
+
+    function all() {
+        applyCfg();
+        var key = JSON.stringify([cfg, sw, state.profile]);
+        if (cache && key === cacheKey) return cache;
+        cache = runAll(params());
+        cacheKey = key;
+        return cache;
+    }
+
+    function day() { return state.scenario === 'clear' ? all().clear : all().cloudy; }
+    function month() { return state.monthKey === 'apr' ? all().apr : all().jun; }
+    function pointAt(series, hour) {
+        var i = Math.min(series.length - 1, Math.max(0, Math.round(hour * 12)));
+        return series[i];
+    }
+
+    function peakW() {
+        return cfg.lampW * 2 + cfg.fanW + cfg.usbW + cfg.espW;
+    }
+    function demandAlways() { return peakW() * 24 * cfg.loadScale; }
+    function demandSched() {
+        var h = function (a, b) { return b > a ? b - a : 24 - a + b; };
+        return (
+            (cfg.lampW * (h(cfg.lamp1On, cfg.lamp1Off) + h(cfg.lamp2On, cfg.lamp2Off)) +
+                cfg.fanW * h(cfg.fanOn, cfg.fanOff) +
+                cfg.usbW * h(cfg.usbOn, cfg.usbOff) +
+                cfg.espW * 24) *
+            cfg.loadScale
+        );
+    }
+
+    /* ------------------------------ المفاتيح ------------------------------ */
+    var FIELDS = [
+        { group: 'الأحمال', items: [
+            { key: 'lampW', label: 'لمبة (وات)', min: 0, max: 200, step: 1 },
+            { key: 'fanW', label: 'المروحة (وات)', min: 0, max: 200, step: 1 },
+            { key: 'usbW', label: 'خرج USB (وات)', min: 0, max: 200, step: 1 },
+            { key: 'espW', label: 'ESP32 والحساسات، إجمالي (وات)', min: 0, max: 50, step: 0.1 }
+        ]},
+        { group: 'مواعيد التشغيل في الجدول اليومي', note: 'الساعات بنظام 24 ساعة، و24 معناها آخر اليوم. لو «لساعة» أصغر من «من ساعة» يبقى الحمل شغال بعد نص الليل.', items: [
+            { key: 'lamp1On', label: 'لمبة 1 من ساعة', min: 0, max: 24, step: 1 },
+            { key: 'lamp1Off', label: 'لمبة 1 لساعة', min: 0, max: 24, step: 1 },
+            { key: 'lamp2On', label: 'لمبة 2 من ساعة', min: 0, max: 24, step: 1 },
+            { key: 'lamp2Off', label: 'لمبة 2 لساعة', min: 0, max: 24, step: 1 },
+            { key: 'fanOn', label: 'المروحة من ساعة', min: 0, max: 24, step: 1 },
+            { key: 'fanOff', label: 'المروحة لساعة', min: 0, max: 24, step: 1 },
+            { key: 'usbOn', label: 'USB من ساعة', min: 0, max: 24, step: 1 },
+            { key: 'usbOff', label: 'USB لساعة', min: 0, max: 24, step: 1 }
+        ]},
+        { group: 'البولي والهوا', items: [
+            { key: 'pvWp', label: 'قوة البولي (وات بيك)', min: 0, max: 1000, step: 5 },
+            { key: 'windScale', label: 'مضاعف سرعة الهوا', min: 0.1, max: 3, step: 0.05 }
+        ]},
+        { group: 'البطاريات', items: [
+            { key: 'energyAh', label: 'بطارية الطاقة (أمبير ساعة)', min: 5, max: 400, step: 1 },
+            { key: 'powerAh', label: 'بطارية القدرة (أمبير ساعة)', min: 1, max: 100, step: 1 }
+        ]}
+    ];
+
+    var FIELD = {};
+    FIELDS.forEach(function (g) { g.items.forEach(function (f) { FIELD[f.key] = f; }); });
+
+    function clampVal(key, v) {
+        var f = FIELD[key];
+        return Math.round(Math.min(f.max, Math.max(f.min, v)) * 100) / 100;
+    }
+
+    function setVal(key, v) {
+        cfg[key] = clampVal(key, v);
+        renderAll();
+    }
+    function stepVal(key, dir) {
+        var f = FIELD[key];
+        cfg[key] = clampVal(key, cfg[key] + dir * f.step);
+        renderAll();
+    }
+
+    window.TET = { cfg: cfg, state: state, sw: sw, all: all, day: day, month: month, setVal: setVal, stepVal: stepVal, pointAt: pointAt };
+
+    /* ============================ الرسمة الحية ============================ */
+    function flow(d, power, hour, reverse, scale) {
+        scale = scale || 60;
+        var on = power > 0.4;
+        var frac = clamp01(power / scale);
+        var offset = (reverse ? 1 : -1) * hour * (14 + 80 * frac);
+        var s = '<path d="' + d + '" fill="none" stroke="#d8cfc9" stroke-width="1.4" stroke-linecap="round"/>';
+        if (on) {
+            s += '<path d="' + d + '" fill="none" stroke="#73a89a" stroke-width="' + (1.2 + 3.4 * frac).toFixed(2) +
+                '" stroke-dasharray="4 9" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round" opacity="' + (0.35 + 0.65 * frac).toFixed(2) + '"/>';
+        }
+        return s;
+    }
+
+    function switchSVG(x, y, on, label, id) {
+        return '<g data-id="' + id + '" role="button" tabindex="0" aria-label="' + label + '" style="cursor:pointer">' +
+            '<rect x="' + (x - 20) + '" y="' + (y - 13) + '" width="40" height="26" fill="transparent"/>' +
+            '<rect x="' + (x - 14) + '" y="' + (y - 8) + '" width="28" height="16" rx="8" fill="' + (on ? '#73a89a' : '#b9aea7') + '" opacity="' + (on ? 1 : 0.6) + '"/>' +
+            '<circle cx="' + (on ? x + 6 : x - 6) + '" cy="' + y + '" r="5.5" fill="#fff"/>' +
+            '</g>';
+    }
+
+    function schematicSVG(p, hour) {
+        var parts = p.parts;
+        var pvFrac = clamp01(p.pv / 90);
+        var windFrac = clamp01(p.wind / 70);
+        var lamp1Frac = clamp01(parts.lamp1 / SYS.lampW);
+        var lamp2Frac = clamp01(parts.lamp2 / SYS.lampW);
+        var fanFrac = clamp01(parts.fan / SYS.fanW);
+        var loadTotal = r1(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp);
+        var busA = (p.pv + p.wind + Math.max(0, -p.enFlow) + Math.max(0, -p.pwFlow)) / 12;
+        var p6 = (hour - 6) / 13;
+        var up = p6 > 0 && p6 < 1 ? Math.sin(Math.PI * p6) : 0;
+        var night = 1 - clamp01(up * 1.7);
+        var sunX = 34 + 272 * clamp01(p6);
+        var sunY = 104 - 62 * up;
+        var genNow = p.pv + p.wind;
+        var battOut = Math.max(0, -p.enFlow) + Math.max(0, -p.pwFlow);
+        var supplying = battOut > 1 && battOut > genNow;
+        var spin = p.wind > 0.4 ? (hour * 360 * (0.6 + 2.4 * windFrac)) % 360 : 0;
+        var fanSpin = parts.fan > 0.2 ? (hour * 360 * (1 + 3.4 * fanFrac)) % 360 : 0;
+        var enSoc = clamp01(p.socEn / 100);
+        var pwSoc = clamp01(p.socPw / 100);
+        var enText = sw.energy ? Math.round(p.socEn) + '% · ' + (p.enFlow > 0.4 ? 'شحن ' + fmtW(p.enFlow) : p.enFlow < -0.4 ? 'تفريغ ' + fmtW(-p.enFlow) : 'واقف') : 'مفصول';
+        var pwText = sw.power ? Math.round(p.socPw) + '% · ' + (p.pwFlow > 0.4 ? 'شحن ' + fmtW(p.pwFlow) : p.pwFlow < -0.4 ? 'تفريغ ' + fmtW(-p.pwFlow) : 'واقف') : 'مفصول';
+        var loads = [
+            { id: 'lamp1', name: 'لمبة 1', cx: 52, w: parts.lamp1 },
+            { id: 'lamp2', name: 'لمبة 2', cx: 136, w: parts.lamp2 },
+            { id: 'fan', name: 'المروحة', cx: 220, w: parts.fan },
+            { id: 'usb', name: 'خرج USB', cx: 300, w: parts.usb }
+        ];
+
+        var s = '<svg viewBox="0 0 340 486" role="img" aria-label="السيستم وهو شغال: بانل، توربين، بطاريات، وأحمال">';
+        s += '<defs>' +
+            '<radialGradient id="sunGlow"><stop offset="0%" stop-color="#f0c05a" stop-opacity="0.85"/><stop offset="100%" stop-color="#f0c05a" stop-opacity="0"/></radialGradient>' +
+            '<radialGradient id="lampGlow"><stop offset="0%" stop-color="#f6d98c" stop-opacity="0.75"/><stop offset="100%" stop-color="#f6d98c" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cfe6f2"/><stop offset="100%" stop-color="#eef4f6"/></linearGradient>' +
+            '</defs>';
+
+        /* السماء */
+        s += '<rect x="10" y="10" width="320" height="150" rx="14" fill="url(#skyDay)"/>';
+        s += '<rect x="10" y="10" width="320" height="150" rx="14" fill="#0f2029" opacity="' + (0.92 * night).toFixed(2) + '"/>';
+        var stars = [[40, 30], [86, 22], [128, 40], [176, 26], [214, 38], [262, 24], [300, 44], [58, 52], [244, 56]];
+        stars.forEach(function (st, i) {
+            s += '<circle cx="' + st[0] + '" cy="' + st[1] + '" r="' + (i % 3 === 0 ? 1.4 : 1) + '" fill="#e8eef2" opacity="' + (0.8 * night).toFixed(2) + '"/>';
+        });
+        s += '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="26" fill="url(#sunGlow)" opacity="' + (1 - night * 0.9).toFixed(2) + '"/>';
+        s += '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="9" fill="' + (night > 0.5 ? '#e9eef2' : '#f2c65c') + '"/>';
+        if (night > 0.5) {
+            s += '<circle cx="' + (sunX + 4).toFixed(1) + '" cy="' + (sunY - 3).toFixed(1) + '" r="8" fill="#0f2029"/>';
+        }
+
+        /* البانل */
+        s += '<g data-id="panel" role="button" tabindex="0" aria-label="البانل البولي" style="cursor:pointer">' +
+            '<rect x="26" y="46" width="104" height="76" fill="transparent"/>' +
+            '<g transform="translate(26,66) skewY(-8)">' +
+            '<rect x="0" y="0" width="100" height="32" rx="2" fill="#2f4f63" stroke="#22404f" stroke-width="1"/>' +
+            [25, 50, 75].map(function (x) { return '<line x1="' + x + '" y1="0" x2="' + x + '" y2="32" stroke="#4c7a94" stroke-width="0.8"/>'; }).join('') +
+            '<line x1="0" y1="16" x2="100" y2="16" stroke="#4c7a94" stroke-width="0.8"/>' +
+            '<rect x="0" y="0" width="100" height="32" rx="2" fill="#cfe8f5" opacity="' + (0.08 + 0.42 * pvFrac).toFixed(2) + '"/>' +
+            '</g>' +
+            '<path d="M46 96 L46 120 M108 86 L108 120" stroke="#8a959c" stroke-width="2" stroke-linecap="round"/>' +
+            '</g>';
+
+        /* التوربين */
+        s += '<g data-id="turbine" role="button" tabindex="0" aria-label="توربين الهوا" style="cursor:pointer">' +
+            '<rect x="272" y="20" width="30" height="102" fill="transparent"/>' +
+            '<path d="M283 120 L288 120 L287 58 L284 58 Z" fill="#b7c0c6"/>' +
+            '<rect x="275" y="49" width="22" height="10" rx="3" fill="#a8b3ba"/>' +
+            '<g transform="rotate(' + spin.toFixed(1) + ' 286 53)">' +
+            '<rect x="284.6" y="23" width="2.8" height="30" rx="1.4" fill="#9fabb3"/>' +
+            '<rect x="284.6" y="23" width="2.8" height="30" rx="1.4" fill="#9fabb3" transform="rotate(120 286 53)"/>' +
+            '<rect x="284.6" y="23" width="2.8" height="30" rx="1.4" fill="#9fabb3" transform="rotate(240 286 53)"/>' +
+            '</g><circle cx="286" cy="53" r="4" fill="#7f8b93"/></g>';
+
+        /* ESP32 + منظم 3.3 فولت */
+        s += '<path d="M192 92 L192 182" fill="none" stroke="#b9aea7" stroke-width="1.2"/>';
+        s += '<rect x="136" y="41" width="72" height="12" rx="3" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="172" y="49.6" text-anchor="middle" font-size="6.2" fill="#7a6a63">INA219 × 4 · S1–S4</text>';
+        s += '<g data-id="esp" role="button" tabindex="0" aria-label="لوحة ESP32" style="cursor:pointer">' +
+            '<rect x="134" y="56" width="76" height="36" fill="transparent"/>' +
+            '<rect x="136" y="58" width="72" height="34" rx="4" fill="#eef2ee" stroke="#e3dbd5"/>' +
+            '<text x="172" y="71" text-anchor="middle" font-size="9" fill="#5b4a44">ESP32</text>' +
+            '<rect x="148" y="74" width="48" height="10" rx="1.5" fill="#3d5a52"/>' +
+            '<text x="172" y="81.6" text-anchor="middle" font-size="6.4" fill="#e9f1f6" direction="ltr">' + SYS.espIp + '</text>' +
+            '<text x="172" y="90" text-anchor="middle" font-size="6" fill="#7a6a63">Access Point</text>' +
+            '</g>';
+        s += '<rect x="164" y="101" width="56" height="18" rx="4" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="192" y="113.5" text-anchor="middle" font-size="7" fill="#7a6a63">من 12 لـ 3.3 فولت</text>';
+
+        /* الكنترولر والبوست */
+        s += '<g data-id="mppt" role="button" tabindex="0" aria-label="كنترولر MPPT" style="cursor:pointer">' +
+            '<rect x="26" y="126" width="96" height="38" rx="6" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="74" y="141" text-anchor="middle" font-size="9.5" fill="#5b4a44">كنترولر MPPT</text>' +
+            '<text x="74" y="157" text-anchor="middle" font-size="11" font-weight="600" fill="' + (p.pv > 0.5 ? '#3f322e' : '#b9aea7') + '">' + fmtW(p.pv) + '</text></g>';
+        s += '<g data-id="boost" role="button" tabindex="0" aria-label="توحيد وبوست" style="cursor:pointer">' +
+            '<rect x="216" y="126" width="100" height="38" rx="6" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="266" y="141" text-anchor="middle" font-size="9.5" fill="#5b4a44">توحيد + بوست</text>' +
+            '<text x="266" y="157" text-anchor="middle" font-size="11" font-weight="600" fill="' + (p.wind > 0.5 ? '#3f322e' : '#b9aea7') + '">' + fmtW(p.wind) + '</text></g>';
+
+        /* الباص */
+        s += '<g data-id="bus" role="button" tabindex="0" aria-label="الباص الرئيسي" style="cursor:pointer">' +
+            '<rect x="26" y="168" width="292" height="26" fill="transparent"/>' +
+            '<line x1="26" y1="182" x2="316" y2="182" stroke="#8a7d76" stroke-width="4" stroke-linecap="round"/>' +
+            '<rect x="24" y="171" width="152" height="20" rx="10" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="89" y="185" text-anchor="middle" font-size="8.6" fill="#5b4a44">الباص 12 فولت · ' + busA.toFixed(1) + ' أمبير' + (supplying ? ' · البطارية بتغذي' : '') + '</text></g>';
+
+        /* الكونفرترات */
+        s += '<g data-id="dcdcPw" role="button" tabindex="0" aria-label="كونفرتر بطارية القدرة" style="cursor:pointer">' +
+            '<rect x="26" y="200" width="100" height="32" rx="6" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="76" y="214" text-anchor="middle" font-size="9" fill="#5b4a44">DC-DC ثنائي الاتجاه</text>' +
+            '<text x="76" y="227" text-anchor="middle" font-size="9" fill="#5b4a44">' + (p.pwFlow > 0.4 ? 'شحن ' + fmtW(p.pwFlow) : p.pwFlow < -0.4 ? 'تفريغ ' + fmtW(-p.pwFlow) : 'واقف') + '</text></g>';
+        s += '<g data-id="dcdcEn" role="button" tabindex="0" aria-label="كونفرتر بطارية الطاقة" style="cursor:pointer">' +
+            '<rect x="216" y="200" width="100" height="32" rx="6" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+            '<text x="266" y="214" text-anchor="middle" font-size="9" fill="#5b4a44">DC-DC ثنائي الاتجاه</text>' +
+            '<text x="266" y="227" text-anchor="middle" font-size="9" fill="#5b4a44">' + (p.enFlow > 0.4 ? 'شحن ' + fmtW(p.enFlow) : p.enFlow < -0.4 ? 'تفريغ ' + fmtW(-p.enFlow) : 'واقف') + '</text></g>';
+
+        /* البطاريات */
+        s += '<g data-id="batPw" role="button" tabindex="0" aria-label="بطارية القدرة" style="cursor:pointer">' +
+            '<rect x="40" y="234" width="76" height="102" fill="transparent"/>' +
+            '<rect x="66" y="232" width="20" height="8" rx="2" fill="#a9b1b6"/>' +
+            '<rect x="46" y="240" width="60" height="78" rx="6" fill="#fdfcfb" stroke="#b9aea7" stroke-width="1.2"/>' +
+            '<rect x="49" y="' + (315 - 72 * pwSoc).toFixed(1) + '" width="54" height="' + (72 * pwSoc).toFixed(1) + '" rx="4" fill="#73a89a" opacity="' + (sw.power ? 0.42 : 0.16) + '"/>' +
+            '<text x="76" y="272" text-anchor="middle" font-size="9" fill="#5b4a44">' + cfg.powerAh + ' أمبير ساعة</text>' +
+            '<text x="76" y="288" text-anchor="middle" font-size="11" font-weight="600" fill="#3f322e">' + Math.round(p.socPw) + '%</text>' +
+            '<text x="76" y="330" text-anchor="middle" font-size="9" fill="' + (sw.power ? '#5b4a44' : '#b9aea7') + '">' + pwText + '</text></g>';
+        s += '<g data-id="batEn" role="button" tabindex="0" aria-label="بطارية الطاقة" style="cursor:pointer">' +
+            '<rect x="230" y="234" width="76" height="102" fill="transparent"/>' +
+            '<rect x="256" y="232" width="20" height="8" rx="2" fill="#a9b1b6"/>' +
+            '<rect x="236" y="240" width="60" height="78" rx="6" fill="#fdfcfb" stroke="#b9aea7" stroke-width="1.2"/>' +
+            '<rect x="239" y="' + (315 - 72 * enSoc).toFixed(1) + '" width="54" height="' + (72 * enSoc).toFixed(1) + '" rx="4" fill="#73a89a" opacity="' + (sw.energy ? 0.42 : 0.16) + '"/>' +
+            '<text x="266" y="272" text-anchor="middle" font-size="9" fill="#5b4a44">' + cfg.energyAh + ' أمبير ساعة</text>' +
+            '<text x="266" y="288" text-anchor="middle" font-size="11" font-weight="600" fill="#3f322e">' + Math.round(p.socEn) + '%</text>' +
+            '<text x="266" y="330" text-anchor="middle" font-size="9" fill="' + (sw.energy ? '#5b4a44' : '#b9aea7') + '">' + enText + '</text></g>';
+
+        /* الأسلاك */
+        s += flow('M74 126 V120 H46', p.pv, hour, false, 90);
+        s += flow('M266 126 V120', p.wind, hour, false, 70);
+        s += flow('M74 164 V182', p.pv, hour, false, 90);
+        s += flow('M266 164 V182', p.wind, hour, false, 70);
+        s += flow('M76 182 V200', Math.abs(p.pwFlow), hour, p.pwFlow < 0, 60);
+        s += flow('M266 182 V200', Math.abs(p.enFlow), hour, p.enFlow < 0, 60);
+        s += flow('M76 232 V236', Math.abs(p.pwFlow), hour, p.pwFlow < 0, 60);
+        s += flow('M266 232 V236', Math.abs(p.enFlow), hour, p.enFlow < 0, 60);
+        s += flow('M170 182 V364', loadTotal, hour, false, 60);
+
+        /* الأحمال */
+        s += '<g data-id="loads" role="button" tabindex="0" aria-label="الأحمال DC" style="cursor:pointer">' +
+            '<text x="170" y="364" text-anchor="middle" font-size="9.5" fill="#5b4a44">الأحمال DC · ' + fmtW(loadTotal) + '</text>' +
+            '<line x1="30" y1="372" x2="310" y2="372" stroke="#8a7d76" stroke-width="2.4" stroke-linecap="round"/>' +
+            loads.map(function (l) { return '<line x1="' + l.cx + '" y1="372" x2="' + l.cx + '" y2="380" stroke="#8a7d76" stroke-width="2"/>'; }).join('') +
+            '</g>';
+
+        /* لمبة 1 و2 */
+        [[52, 'lamp1', lamp1Frac, sw.lamp1, parts.lamp1], [136, 'lamp2', lamp2Frac, sw.lamp2, parts.lamp2]].forEach(function (L) {
+            var cx = L[0], id = L[1], frac = L[2], on = L[3], w = L[4];
+            s += '<g data-id="' + id + '" role="button" tabindex="0" aria-label="' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2') + '" style="cursor:pointer">' +
+                '<rect x="' + (cx - 24) + '" y="366" width="48" height="40" fill="transparent"/>' +
+                '<circle cx="' + cx + '" cy="392" r="24" fill="url(#lampGlow)" opacity="' + (on ? frac : 0) + '"/>' +
+                '<circle cx="' + cx + '" cy="391" r="8.5" fill="' + (on && frac > 0.05 ? '#f6d98c' : '#e8e5e2') + '" stroke="#e3dbd5"/>' +
+                '<rect x="' + (cx - 4) + '" y="399" width="8" height="5" rx="1.5" fill="#a9b1b6"/>' +
+                '<text x="' + cx + '" y="416" text-anchor="middle" font-size="9" fill="' + (on ? '#5b4a44' : '#b9aea7') + '">' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2') + '</text>' +
+                '<text x="' + cx + '" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (on && w > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (on ? (w > 0.2 ? fmtW(w) : 'مطفي') : 'مفصول') + '</text>' +
+                '</g>';
+            s += switchSVG(cx, 452, !!on, 'مفتاح ' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2'), 'sw-' + id);
+        });
+
+        /* المروحة */
+        s += '<g data-id="fan" role="button" tabindex="0" aria-label="المروحة" style="cursor:pointer">' +
+            '<rect x="204" y="374" width="32" height="36" fill="transparent"/>' +
+            '<circle cx="220" cy="392" r="13" fill="none" stroke="#e3dbd5"/>' +
+            '<g transform="rotate(' + fanSpin.toFixed(1) + ' 220 392)" opacity="' + (sw.fan ? 1 : 0.35) + '">' +
+            [0, 120, 240].map(function (a) {
+                return '<path d="M220 392 q9 -6 6 -12 q-8 2 -6 12 z" fill="' + (sw.fan && fanFrac > 0.05 ? '#8fb6aa' : '#c9c6c3') + '" transform="rotate(' + a + ' 220 392)"/>';
+            }).join('') +
+            '</g><circle cx="220" cy="392" r="2.4" fill="#7f8b93"/>' +
+            '<text x="220" y="416" text-anchor="middle" font-size="9" fill="' + (sw.fan ? '#5b4a44' : '#b9aea7') + '">المروحة</text>' +
+            '<text x="220" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.fan && parts.fan > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.fan ? (parts.fan > 0.2 ? fmtW(parts.fan) : 'مطفي') : 'مفصول') + '</text>' +
+            '</g>';
+        s += switchSVG(220, 452, !!sw.fan, 'مفتاح المروحة', 'sw-fan');
+
+        /* USB */
+        s += '<g data-id="usb" role="button" tabindex="0" aria-label="خرج USB" style="cursor:pointer">' +
+            '<rect x="283" y="379" width="34" height="24" fill="transparent"/>' +
+            '<rect x="287" y="385" width="26" height="14" rx="3" fill="' + (sw.usb && parts.usb > 0.2 ? '#73a89a' : '#e8e5e2') + '" stroke="#e3dbd5"/>' +
+            '<text x="300" y="395" text-anchor="middle" font-size="6.5" fill="' + (sw.usb && parts.usb > 0.2 ? '#fff' : '#8a7d76') + '">USB</text>' +
+            '<text x="300" y="416" text-anchor="middle" font-size="9" fill="' + (sw.usb ? '#5b4a44' : '#b9aea7') + '">خرج USB</text>' +
+            '<text x="300" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.usb && parts.usb > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.usb ? (parts.usb > 0.2 ? fmtW(parts.usb) : 'مطفي') : 'مفصول') + '</text>' +
+            '</g>';
+        s += switchSVG(300, 452, !!sw.usb, 'مفتاح خرج USB', 'sw-usb');
+
+        /* مفاتيح البطاريات */
+        s += switchSVG(266, 352, !!sw.energy, 'مفتاح بطارية الطاقة', 'sw-energy');
+        s += switchSVG(76, 352, !!sw.power, 'مفتاح بطارية القدرة', 'sw-power');
+
+        /* السطر السفلي */
+        s += '<text x="170" y="472" text-anchor="middle" font-size="9" fill="#7a6a63">' +
+            (p.dump > 0.5 ? 'مترمي دلوقتي: ' + fmtW(p.dump) : 'مترمي دلوقتي: 0 وات') + ' · ' +
+            (p.unmet > 0.5 ? 'حمل مش متغذّي: ' + fmtW(p.unmet) : 'حمل مش متغذّي: 0 وات') + '</text>';
+        s += '</svg>';
+        return s;
+    }
+
+    /* ====================== الرسمة الكاملة للسيستم (بلان فيو) ====================== */
+    function planSVG() {
+        var C = { ink: '#3f322e', ink2: '#5b4a44', ink3: '#8a7d76', line: '#8a7d76', soft: '#f6f2ef', paper: '#fdfcfb', hair: '#e3dbd5', teal: '#4f8a7b' };
+        function box(x, y, w, h, title, sub, sub2) {
+            return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="' + C.paper + '" stroke="' + C.ink3 + '" stroke-width="1.2"/>' +
+                '<text x="' + (x + w / 2) + '" y="' + (y + (sub ? 26 : h / 2 + 4)) + '" text-anchor="middle" font-size="13" font-weight="600" fill="' + C.ink + '">' + title + '</text>' +
+                (sub ? '<text x="' + (x + w / 2) + '" y="' + (y + 46) + '" text-anchor="middle" font-size="10.5" fill="' + C.ink2 + '">' + sub + '</text>' : '') +
+                (sub2 ? '<text x="' + (x + w / 2) + '" y="' + (y + 62) + '" text-anchor="middle" font-size="10.5" fill="' + C.ink2 + '">' + sub2 + '</text>' : '') +
+                '</g>';
+        }
+        function wire(d) { return '<path d="' + d + '" fill="none" stroke="' + C.ink + '" stroke-width="1.8"/>'; }
+        function fuse(x, y, label) {
+            return '<rect x="' + (x - 22) + '" y="' + (y - 12) + '" width="44" height="24" rx="4" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.2"/>' +
+                '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="9.5" fill="' + C.ink2 + '">' + label + '</text>';
+        }
+        function snode(x, y, label) {
+            return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + C.soft + '" stroke="' + C.teal + '" stroke-width="1.2"/>' +
+                '<text x="' + x + '" y="' + (y + 3.6) + '" text-anchor="middle" font-size="9" fill="' + C.teal + '">' + label + '</text>';
+        }
+
+        var s = '<svg viewBox="0 0 1280 860" role="img" aria-label="خطة السيستم الكاملة">';
+        s += '<rect x="0" y="0" width="1280" height="860" fill="' + C.paper + '"/>';
+
+        /* العنوان */
+        s += '<text x="640" y="34" text-anchor="middle" font-size="16" font-weight="600" fill="' + C.ink + '">خطة السيستم الهجين — 12 فولت DC</text>';
+
+        /* الباص */
+        s += wire('M90 320 H1190');
+        s += '<rect x="470" y="306" width="250" height="26" rx="13" fill="' + C.paper + '" stroke="' + C.hair + '"/>';
+        s += '<text x="595" y="324" text-anchor="middle" font-size="11.5" fill="' + C.ink2 + '">باص 12 فولت DC (+ / −)</text>';
+
+        /* المصادر */
+        s += box(80, 120, 160, 70, 'بانل بولي', SYS.pvAreaPerWp ? cfg.pvWp + ' Wp' : '', 'Voc 21 · Vmp 18');
+        s += wire('M160 190 V320'); s += fuse(160, 250, 'F1 7.5A');
+        s += box(270, 120, 170, 70, 'كنترولر MPPT', '18 → 12 فولت', 'كفاءة 95%');
+        s += wire('M355 190 V320');
+        s += box(480, 120, 170, 70, 'توربين هوا', '100 وات · PMSG', 'قطر 0.8 متر');
+        s += wire('M565 190 V320'); s += fuse(565, 250, 'F2 7.5A');
+        s += box(690, 120, 170, 70, 'توحيد + بوست', '3 → 12 فولت', 'حد 6 أمبير');
+        s += wire('M775 190 V320');
+
+        /* الحماية */
+        s += '<rect x="880" y="304" width="70" height="32" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.2"/>' +
+            '<text x="915" y="324" text-anchor="middle" font-size="10" fill="' + C.ink2 + '">CB 15A</text>';
+        s += '<text x="915" y="356" text-anchor="middle" font-size="10" fill="' + C.ink3 + '">القاطع الرئيسي</text>';
+
+        /* البطاريات */
+        s += box(150, 400, 180, 70, 'DC-DC ثنائي الاتجاه', 'بطارية القدرة', 'كفاءة 90%');
+        s += wire('M240 400 V320'); s += fuse(240, 380, 'F7 7.5A');
+        s += box(150, 500, 180, 90, 'بطارية القدرة', cfg.powerAh + ' أمبير ساعة', '12 فولت · 9→' + nf(cfg.powerAh * 12, 0) + ' وات ساعة');
+        s += box(430, 400, 180, 70, 'DC-DC ثنائي الاتجاه', 'بطارية الطاقة', 'كفاءة 95%');
+        s += wire('M520 400 V320'); s += fuse(520, 380, 'F8 7.5A');
+        s += box(430, 500, 180, 90, 'بطارية الطاقة', cfg.energyAh + ' أمبير ساعة', '12 فولت · ' + nf(cfg.energyAh * 12, 0) + ' وات ساعة');
+
+        /* ESP32 + الحساسات */
+        s += wire('M700 320 V400'); s += '<rect x="640" y="400" width="120" height="34" rx="6" fill="' + C.paper + '" stroke="' + C.ink3 + '" stroke-width="1.2"/>' +
+            '<text x="700" y="421" text-anchor="middle" font-size="9.5" fill="' + C.ink2 + '">منظم 12 → 3.3 فولت</text>';
+        s += box(660, 450, 190, 120, 'ESP32', 'Wi-Fi · Access Point', SYS.espIp);
+        s += '<text x="660" y="600" font-size="11" fill="' + C.ink2 + '">الداشبورد: http://' + SYS.espIp + '</text>';
+        s += '<g><rect x="880" y="430" width="330" height="150" rx="8" fill="' + C.soft + '" stroke="' + C.ink3 + '" stroke-width="1.1"/>' +
+            '<text x="900" y="456" font-size="12.5" font-weight="600" fill="' + C.ink + '">INA219 × 4 على خط I2C</text>' +
+            '<text x="900" y="480" font-size="10.5" fill="' + C.ink2 + '">S1 · البولي: الجهد والتيار</text>' +
+            '<text x="900" y="500" font-size="10.5" fill="' + C.ink2 + '">S2 · الهوا: الجهد والتيار</text>' +
+            '<text x="900" y="520" font-size="10.5" fill="' + C.ink2 + '">S3 · بطارية الطاقة: الجهد والتيار</text>' +
+            '<text x="900" y="540" font-size="10.5" fill="' + C.ink2 + '">S4 · الأحمال: الجهد والتيار ← جهد الباص</text>' +
+            '<text x="900" y="562" font-size="10" fill="' + C.ink3 + '">مفيش حساس لوحده لجهد الباص ولا لتيار بطارية القدرة</text></g>';
+        s += '<path d="M850 500 H880" stroke="' + C.teal + '" stroke-width="1.2" stroke-dasharray="5 4"/>';
+        s += '<text x="865" y="492" text-anchor="middle" font-size="9" fill="' + C.teal + '">SDA/SCL</text>';
+
+        /* الأحمال */
+        var L = [
+            { name: 'لمبة 1', rating: cfg.lampW + ' وات', y: 640, fuse: 'F3 1A', sw: 'S1' },
+            { name: 'لمبة 2', rating: cfg.lampW + ' وات', y: 700, fuse: 'F4 1A', sw: 'S2' },
+            { name: 'المروحة', rating: cfg.fanW + ' وات', y: 760, fuse: 'F5 1A', sw: 'S3' },
+            { name: 'خرج USB', rating: cfg.usbW + ' وات', y: 820, fuse: 'F6 1A', sw: 'S4' }
+        ];
+        s += wire('M1040 320 V640');
+        L.forEach(function (l) {
+            s += wire('M1040 ' + l.y + ' H1090');
+            s += fuse(1090, l.y, l.fuse);
+            s += '<circle cx="1150" cy="' + l.y + '" r="9" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.2"/>';
+            s += box(1180, l.y - 24, 90, 48, l.name, l.rating);
+        });
+        s += '<text x="1040" y="612" text-anchor="middle" font-size="10" fill="' + C.ink3 + '">الأحمال DC</text>';
+
+        /* نقاط القياس */
+        s += snode(160, 226, 'S1');
+        s += snode(565, 226, 'S2');
+        s += snode(520, 360, 'S3');
+        s += snode(1040, 470, 'S4');
+
+        /* الدليل */
+        s += '<g><rect x="80" y="640" width="420" height="150" rx="8" fill="' + C.paper + '" stroke="' + C.hair + '"/>' +
+            '<text x="100" y="666" font-size="11.5" font-weight="600" fill="' + C.ink + '">دليل الرسمة</text>' +
+            '<path d="M100 686 H140" stroke="' + C.ink + '" stroke-width="1.8" fill="none"/><text x="152" y="690" font-size="10" fill="' + C.ink2 + '">موجب DC (+)</text>' +
+            '<path d="M100 710 H140" stroke="' + C.ink3 + '" stroke-width="1.5" fill="none"/><text x="152" y="714" font-size="10" fill="' + C.ink2 + '">سالب DC (−)</text>' +
+            '<path d="M100 734 H140" stroke="' + C.teal + '" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/><text x="152" y="738" font-size="10" fill="' + C.ink2 + '">تحكم وقياس (GPIO · I2C)</text>' +
+            '<text x="100" y="766" font-size="10" fill="' + C.ink3 + '">S1–S4 = قنوات INA219 الأربع</text>' +
+            '</g>';
+        s += '</svg>';
+        return s;
+    }
+
+    /* ============================== الشيت ============================== */
+    function sheetRows(id) {
+        var p = pointAt(day().series, state.hour);
+        var parts = p.parts;
+        var rows = [];
+        var title = '';
+        var note = '';
+        var curve = null;
+        switch (id) {
+            case 'panel':
+                title = 'البانل البولي';
+                rows = [
+                    ['القدرة دلوقتي', fmtW(p.pv)],
+                    ['القدرة الاسمية', cfg.pvWp + ' وات بيك'],
+                    ['الجهد عند أقصى قدرة', '18 فولت'],
+                    ['تيار أقصى قدرة', nf(5.6, 1) + ' أمبير'],
+                    ['الميل', '30 درجة ناحية الجنوب'],
+                    ['المكان', 'العاصمة الإدارية · 30.03 شمال 31.75 شرق']
+                ];
+                curve = { label: 'قدرة البولي على مدار اليوم، وات', get: function (x) { return x.pv; }, max: 120 };
+                note = 'البانل بيدخل على كنترولر MPPT بيحوّل 18 فولت لـ12 فولت بكفاءة 95%، وفاقد الحرارة محسوب من حرارة الهوا.';
+                break;
+            case 'turbine':
+                title = 'توربين الهوا';
+                rows = [
+                    ['القدرة دلوقتي', fmtW(p.wind)],
+                    ['القدرة الاسمية', '100 وات'],
+                    ['قطر الريشة', '0.8 متر'],
+                    ['بداية الدوران', '3 متر/ثانية'],
+                    ['الحد الأقصى', '6 أمبير على 12 فولت']
+                ];
+                curve = { label: 'قدرة الهوا على مدار اليوم، وات', get: function (x) { return x.wind; }, max: 100 };
+                note = 'التوربين بيدخل على موحّد وبوست، والبوست محدود بـ6 أمبير يعني 72 وات على الباص.';
+                break;
+            case 'mppt':
+                title = 'كنترولر MPPT';
+                rows = [['الداخل', fmtW(p.pv)], ['الخرج على الباص', fmtW(p.pv * 0.95)], ['الكفاءة', '95%'], ['الجهد', '18 → 12 فولت']];
+                curve = { label: 'خرج الكنترولر، وات', get: function (x) { return x.pv * 0.95; }, max: 120 };
+                break;
+            case 'boost':
+                title = 'توحيد + بوست';
+                rows = [['الداخل', fmtW(p.wind)], ['الخرج على الباص', fmtW(p.wind * 0.85)], ['الكفاءة', '85%'], ['حد التيار', '6 أمبير']];
+                curve = { label: 'خرج البوست، وات', get: function (x) { return x.wind * 0.85; }, max: 100 };
+                break;
+            case 'esp':
+                title = 'لوحة ESP32 + INA219';
+                rows = [
+                    ['القدرة', fmtW(parts.esp)],
+                    ['التغذية', 'من الباص 12 فولت عبر منظم 3.3 فولت'],
+                    ['التيار من الباص', nf(parts.esp / 12, 2) + ' أمبير'],
+                    ['الشبكة', 'Access Point (اللوحة هي الراوتر)'],
+                    ['عنوان الـAP', SYS.espIp],
+                    ['الداشبورد', 'http://' + SYS.espIp + ' من الموبايل أو اللابتوب'],
+                    ['قناة S1', 'البولي: الجهد والتيار'],
+                    ['قناة S2', 'الهوا: الجهد والتيار'],
+                    ['قناة S3', 'بطارية الطاقة: الجهد والتيار'],
+                    ['قناة S4', 'الأحمال: الجهد والتيار، ومنها جهد الباص']
+                ];
+                curve = { label: 'قدرة اللوحة، وات', get: function (x) { return x.parts.esp; }, max: 5 };
+                note = 'أربع قنوات INA219 بس، وجهد الباص متحسب من قناة الأحمال مش من حساس لوحده.';
+                break;
+            case 'bus':
+                title = 'الباص الرئيسي 12 فولت';
+                rows = [
+                    ['الجهد', '12 فولت'],
+                    ['التيار دلوقتي', nf((p.pv + p.wind + Math.max(0, -p.enFlow) + Math.max(0, -p.pwFlow)) / 12, 1) + ' أمبير'],
+                    ['الحمل الكلي', fmtW(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp)],
+                    ['القاطع', '15 أمبير']
+                ];
+                note = 'الباص هو النقطة اللي كل حاجة بتتجمع عليها: المصادر، البطاريتين، والأحمال.';
+                break;
+            case 'dcdcPw':
+                title = 'كونفرتر بطارية القدرة';
+                rows = [['الاتجاه', p.pwFlow > 0.4 ? 'شحن البطارية' : p.pwFlow < -0.4 ? 'تفريغ للباص' : 'واقف'], ['القدرة', fmtW(Math.abs(p.pwFlow))], ['الكفاءة', '90%']];
+                curve = { label: 'قدرة الكونفرتر، وات', get: function (x) { return Math.abs(x.pwFlow); }, max: 40 };
+                break;
+            case 'dcdcEn':
+                title = 'كونفرتر بطارية الطاقة';
+                rows = [['الاتجاه', p.enFlow > 0.4 ? 'شحن البطارية' : p.enFlow < -0.4 ? 'تفريغ للباص' : 'واقف'], ['القدرة', fmtW(Math.abs(p.enFlow))], ['الكفاءة', '95%']];
+                curve = { label: 'قدرة الكونفرتر، وات', get: function (x) { return Math.abs(x.enFlow); }, max: 120 };
+                break;
+            case 'batPw':
+                title = 'بطارية القدرة';
+                rows = [
+                    ['السعة', cfg.powerAh + ' أمبير ساعة (' + nf(cfg.powerAh * 12, 0) + ' وات ساعة)'],
+                    ['الشحن', Math.round(p.socPw) + '%'],
+                    ['الحالة', sw.power ? (p.pwFlow > 0.4 ? 'بتتشحن' : p.pwFlow < -0.4 ? 'بتفضي' : 'واقفة') : 'مفصولة بالمفتاح'],
+                    ['الحد الأدنى', '30%'],
+                    ['الكفاءة', 'شحن 90% · تفريغ 93%']
+                ];
+                curve = { label: 'شحن بطارية القدرة، %', get: function (x) { return x.socPw; }, max: 100 };
+                note = 'دي البطارية الصغيرة اللي بتاخد القفزات السريعة في الحمل.';
+                break;
+            case 'batEn':
+                title = 'بطارية الطاقة';
+                rows = [
+                    ['السعة', cfg.energyAh + ' أمبير ساعة (' + nf(cfg.energyAh * 12, 0) + ' وات ساعة)'],
+                    ['الشحن', Math.round(p.socEn) + '%'],
+                    ['الحالة', sw.energy ? (p.enFlow > 0.4 ? 'بتتشحن' : p.enFlow < -0.4 ? 'بتفضي' : 'واقفة') : 'مفصولة بالمفتاح'],
+                    ['الحد الأدنى', '50%'],
+                    ['الكفاءة', 'شحن 92% · تفريغ 95%']
+                ];
+                curve = { label: 'شحن بطارية الطاقة، %', get: function (x) { return x.socEn; }, max: 100 };
+                note = 'دي البطارية الكبيرة اللي بتشيل الليل.';
+                break;
+            case 'loads':
+                title = 'الأحمال DC';
+                rows = [
+                    ['لمبة 1', sw.lamp1 ? fmtW(parts.lamp1) : 'مفصولة'],
+                    ['لمبة 2', sw.lamp2 ? fmtW(parts.lamp2) : 'مفصولة'],
+                    ['المروحة', sw.fan ? fmtW(parts.fan) : 'مفصولة'],
+                    ['خرج USB', sw.usb ? fmtW(parts.usb) : 'مفصول'],
+                    ['ESP32 والحساسات', fmtW(parts.esp)],
+                    ['المجموع', fmtW(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp)]
+                ];
+                curve = { label: 'الحمل الكلي على مدار اليوم، وات', get: function (x) { return x.load; }, max: 120 };
+                break;
+            case 'lamp1':
+            case 'lamp2': {
+                var isL1 = id === 'lamp1';
+                var w = isL1 ? parts.lamp1 : parts.lamp2;
+                var on = isL1 ? sw.lamp1 : sw.lamp2;
+                var win = isL1 ? [cfg.lamp1On, cfg.lamp1Off] : [cfg.lamp2On, cfg.lamp2Off];
+                title = isL1 ? 'لمبة 1' : 'لمبة 2';
+                rows = [
+                    ['القدرة دلوقتي', on ? fmtW(w) : 'مفصولة'],
+                    ['الحالة', on ? (w > 0.2 ? 'شغالة' : 'مطفية (مش في وقتها)') : 'مفصولة بالمفتاح'],
+                    ['الجهد', '12 فولت'],
+                    ['التيار', nf((on ? w : 0) / 12, 1) + ' أمبير'],
+                    ['نافذة التشغيل', 'من ' + win[0] + ' لـ' + win[1] + ' ساعة'],
+                    ['نصيبها من الحمل', w > 0.2 ? pct(w / Math.max(1, parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp), 0) : 'صفر']
+                ];
+                curve = { label: 'قدرة ' + (isL1 ? 'لمبة 1' : 'لمبة 2') + ' على مدار اليوم، وات', get: function (x) { return isL1 ? x.parts.lamp1 : x.parts.lamp2; }, max: Math.max(20, cfg.lampW * 1.5) };
+                break;
+            }
+            case 'fan':
+                title = 'المروحة';
+                rows = [
+                    ['القدرة دلوقتي', sw.fan ? fmtW(parts.fan) : 'مفصولة'],
+                    ['الحالة', sw.fan ? (parts.fan > 0.2 ? 'شغالة' : 'مطفية (مش في وقتها)') : 'مفصولة بالمفتاح'],
+                    ['الجهد', '12 فولت'],
+                    ['التيار', nf((sw.fan ? parts.fan : 0) / 12, 1) + ' أمبير'],
+                    ['نافذة التشغيل', 'من ' + cfg.fanOn + ' لـ' + cfg.fanOff + ' ساعة']
+                ];
+                curve = { label: 'قدرة المروحة على مدار اليوم، وات', get: function (x) { return x.parts.fan; }, max: Math.max(20, cfg.fanW * 1.5) };
+                break;
+            case 'usb':
+                title = 'خرج USB';
+                rows = [
+                    ['القدرة دلوقتي', sw.usb ? fmtW(parts.usb) : 'مفصول'],
+                    ['الحالة', sw.usb ? (parts.usb > 0.2 ? 'شغال' : 'مطفي (مش في وقته)') : 'مفصول بالمفتاح'],
+                    ['الجهد', '5 فولت (منظم داخلي من 12 فولت)'],
+                    ['التيار على الباص', nf((sw.usb ? parts.usb : 0) / 12, 1) + ' أمبير'],
+                    ['نافذة التشغيل', 'من ' + cfg.usbOn + ' لـ' + cfg.usbOff + ' ساعة']
+                ];
+                curve = { label: 'قدرة خرج USB على مدار اليوم، وات', get: function (x) { return x.parts.usb; }, max: Math.max(20, cfg.usbW * 1.5) };
+                break;
+        }
+        return { title: title, rows: rows, note: note, curve: curve };
+    }
+
+    function curveSVG(curve) {
+        var series = day().series;
+        var W = 340, H = 110, pad = 6;
+        var maxV = Math.max(curve.max || 1, 1);
+        var pts = series.map(function (p, i) {
+            var x = pad + (i / (series.length - 1)) * (W - 2 * pad);
+            var v = clamp01(curve.get(p) / maxV);
+            var y = H - pad - v * (H - 2 * pad);
+            return x.toFixed(1) + ',' + y.toFixed(1);
+        }).join(' ');
+        return '<div class="curve"><div class="curve-label">' + curve.label + '</div>' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+            '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fdfcfb"/>' +
+            '<line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - pad) + '" y2="' + (H - pad) + '" stroke="#e3dbd5"/>' +
+            '<polyline points="' + pts + '" fill="none" stroke="#4f8a7b" stroke-width="2" stroke-linejoin="round"/>' +
+            '<text x="' + pad + '" y="12" font-size="9" fill="#8a7d76">' + nf(maxV, 0) + '</text>' +
+            '<text x="' + pad + '" y="' + (H - 2) + '" font-size="9" fill="#8a7d76">0 · 24 ساعة</text>' +
+            '</svg></div>';
+    }
+
+    /* ============================ بناء أجزاء الصفحة ============================ */
+    function controlsHTML() {
+        var out = '<p class="cap">كل رقم هنا بتغيّره بنفسك: دوس على الزر الأخضر − أو +، أو دوس على الرقم واكتب الجديد. الرسمة والجداول والشهور والبالانس كلهم بيتحسبوا من جديد على طول.</p>';
+        FIELDS.forEach(function (g) {
+            out += '<h3 class="sub">' + g.group + '</h3><div class="nums">';
+            g.items.forEach(function (f) {
+                out += '<div class="num">' +
+                    '<span class="num-label">' + f.label + '</span>' +
+                    '<span class="num-box">' +
+                    '<button type="button" class="step" data-step="' + f.key + ':1" aria-label="زيادة ' + f.label + '">+</button>' +
+                    '<input class="val" type="text" inputmode="decimal" data-key="' + f.key + '" value="' + cfg[f.key] + '" aria-label="' + f.label + '">' +
+                    '<button type="button" class="step" data-step="' + f.key + ':-1" aria-label="تقليل ' + f.label + '">−</button>' +
+                    '</span></div>';
+            });
+            out += '</div>';
+            if (g.note) out += '<p class="cap">' + g.note + '</p>';
+        });
+        out += '<p class="cap">لوحة ESP32 واحدة على Access Point بعنوان <span dir="ltr">http://' + SYS.espIp +
+            '</span>، وأربع قنوات قياس INA219: S1 · S2 · S3 · S4. السحب فوق (' + nf(cfg.espW, 1) + ' وات) محسوب جوه الحمل.</p>';
+        out += '<button type="button" class="reset" data-act="reset">رجّع كل القيم الافتراضية</button>';
+        out += '<h3 class="sub">مستوى الحمل</h3><div class="scale"><input type="range" min="0.5" max="1.6" step="0.05" value="' + cfg.loadScale + '" data-key="loadScale" aria-label="مستوى الحمل"><span class="scale-val">' + nf(cfg.loadScale * 100, 0) + '% من الحمل الأصلي</span></div>';
+        out += '<h3 class="sub">جدول الأحمال</h3><div class="choices">' +
+            '<button type="button" class="choice' + (state.profile === 'schedule' ? ' on' : '') + '" data-profile="schedule">الجدول اليومي (افتراضي، بيوازن)</button>' +
+            '<button type="button" class="choice' + (state.profile === 'always' ? ' on' : '') + '" data-profile="always">كله شغال 24 ساعة</button>' +
+            '</div>';
+        var genDay = all().clear.pvGen + all().clear.windGen;
+        out += '<p class="cap strong" id="balanceSentence">الجدول اليومي (الافتراضي) بيوازن: ' + nf(demandSched(), 0) + ' وات ساعة في اليوم مقابل ' + nf(genDay, 0) +
+            ' وات ساعة توليد في يوم أبريل. و«كله شغال 24 ساعة» بيبقى ' + nf(demandAlways(), 0) + ' وات ساعة في اليوم، يعني عجز ' +
+            nf(demandAlways() - genDay, 0) + ' وات ساعة: البطارية بتفضي والحمل بيقطع.</p>';
+        out += '<h3 class="sub">اليوم اللي بيتعرض</h3><div class="choices">' +
+            '<button type="button" class="choice' + (state.scenario === 'clear' ? ' on' : '') + '" data-scenario="clear">يوم صافي (أبريل)</button>' +
+            '<button type="button" class="choice' + (state.scenario === 'cloudy' ? ' on' : '') + '" data-scenario="cloudy">يوم غيم (ديسمبر)</button>' +
+            '</div>';
+        return out;
+    }
+
+    function factsHTML() {
+        var d = day();
+        var items = [
+            ['توليد البولي في اليوم', nf(d.pvGen) + ' وات ساعة'],
+            ['توليد الهوا في اليوم', nf(d.windGen) + ' وات ساعة'],
+            ['الحمل اللي اتغذى', nf(d.loadServed) + ' وات ساعة'],
+            ['حمل مش متغذّي', d.unmet < 1 ? 'صفر' : nf(d.unmet) + ' وات ساعة'],
+            ['طاقة مترمية', nf(d.dumped) + ' وات ساعة'],
+            ['أقل شحن لبطارية الطاقة', pct(d.enSocMin)]
+        ];
+        return items.map(function (it) {
+            return '<div class="fact"><div class="fact-l">' + it[0] + '</div><div class="fact-v">' + it[1] + '</div></div>';
+        }).join('');
+    }
+
+    function effHTML() {
+        var d = day();
+        var items = [
+            ['كفاءة التحويل (اللي دخل السيستم)', pct(d.etaUsed, 1)],
+            ['الكفاءة الكلية (بالمترمي)', pct(d.etaTotal, 1)],
+            ['دورة بطارية الطاقة', pct(d.etaEnergy, 1)],
+            ['دورة بطارية القدرة', pct(d.etaPower, 1)]
+        ];
+        return items.map(function (it) {
+            return '<div class="fact"><div class="fact-l">' + it[0] + '</div><div class="fact-v">' + it[1] + '</div></div>';
+        }).join('');
+    }
+
+    function statusLine(p, hour) {
+        var parts = p.parts;
+        var loadTotal = r1(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp);
+        var t = clock(hour);
+        if (p.pv < 0.5 && p.wind < 0.5) {
+            return t + ' — الشمس غايبة والهوا واقف، والبطاريتين بيغذّوا الأحمال بـ' + fmtW(loadTotal) +
+                '. الشحن: بطارية الطاقة ' + Math.round(p.socEn) + '%، بطارية القدرة ' + Math.round(p.socPw) + '%.';
+        }
+        if (p.pv < 0.5) {
+            return t + ' — الشمس غايبة والهوا بيدي ' + fmtW(p.wind) + (p.wind > loadTotal ? ' أكتر من الحمل، فالفاضي بيروح للبطاريات' : ' مش كفاية') +
+                '، والبطاريتين بيغذّوا الأحمال بـ' + fmtW(loadTotal) + '. الشحن: بطارية الطاقة ' + Math.round(p.socEn) + '%، بطارية القدرة ' + Math.round(p.socPw) + '%.';
+        }
+        if (p.unmet > 0.5) {
+            return t + ' — التوليد ' + fmtW(p.pv + p.wind) + ' والحمل ' + fmtW(loadTotal) + '، وفيه ' + fmtW(p.unmet) +
+                ' مش متغذّي. البطارية وصلت للحد الأدنى المسموح.';
+        }
+        return t + ' — الشمس بتدي ' + fmtW(p.pv) + ' والهوا ' + fmtW(p.wind) + '، والحمل ' + fmtW(loadTotal) +
+            (p.dump > 0.5 ? '، والفاضي ' + fmtW(p.dump) + ' بيترمي لأن البطاريات اتملت.' : '، والباقي بيروح للبطاريات.');
+    }
+
+    function monthsHTML() {
+        var a = all().apr, j = all().jun;
+        var m = state.monthKey === 'apr' ? a : j;
+        var rows = [
+            ['توليد البولي في الشهر', nf(m.pvGen / 1000, 1) + ' ك.و.س'],
+            ['توليد الهوا في الشهر', nf(m.windGen / 1000, 1) + ' ك.و.س'],
+            ['الحمل اللي اتغذى', nf(m.loadServed / 1000, 1) + ' ك.و.س'],
+            ['حمل مش متغذّي', m.unmet < 1 ? 'صفر' : nf(m.unmet / 1000, 2) + ' ك.و.س'],
+            ['طاقة مترمية', nf(m.dumped / 1000, 1) + ' ك.و.س'],
+            ['كفاءة التحويل', pct(m.etaUsed, 1)],
+            ['الكفاءة الكلية', pct(m.etaTotal, 1)],
+            ['متوسط التوليد في اليوم', nf((m.pvGen + m.windGen) / 30, 0) + ' و.س'],
+            ['متوسط الحمل في اليوم', nf(m.loadServed / 30, 0) + ' و.س'],
+            ['أقل شحن لبطارية الطاقة', pct(m.enSocMin)]
+        ];
+        var table =
+            '<table class="tbl"><thead><tr><th></th><th>أبريل</th><th>يونيو</th></tr></thead><tbody>' +
+            [
+                ['توليد البولي، ك.و.س', nf(a.pvGen / 1000, 1), nf(j.pvGen / 1000, 1)],
+                ['توليد الهوا، ك.و.س', nf(a.windGen / 1000, 1), nf(j.windGen / 1000, 1)],
+                ['الحمل اللي اتغذى، ك.و.س', nf(a.loadServed / 1000, 1), nf(j.loadServed / 1000, 1)],
+                ['حمل مش متغذّي، ك.و.س', nf(a.unmet / 1000, 2), nf(j.unmet / 1000, 2)],
+                ['طاقة مترمية، ك.و.س', nf(a.dumped / 1000, 1), nf(j.dumped / 1000, 1)],
+                ['كفاءة التحويل', pct(a.etaUsed, 1), pct(j.etaUsed, 1)],
+                ['الكفاءة الكلية', pct(a.etaTotal, 1), pct(j.etaTotal, 1)],
+                ['أقل شحن لبطارية الطاقة', pct(a.enSocMin), pct(j.enSocMin)]
+            ].map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
+            '</tbody></table>';
+        return {
+            choice: '<div class="choices">' +
+                '<button type="button" class="choice' + (state.monthKey === 'apr' ? ' on' : '') + '" data-month="apr">أبريل كله</button>' +
+                '<button type="button" class="choice' + (state.monthKey === 'jun' ? ' on' : '') + '" data-month="jun">يونيو كله</button></div>',
+            facts: rows.map(function (r) { return '<div class="fact"><div class="fact-l">' + r[0] + '</div><div class="fact-v">' + r[1] + '</div></div>'; }).join(''),
+            table: table
+        };
+    }
+
+    function chartsHTML() {
+        var d = day();
+        var series = d.series.filter(function (_, i) { return i % 12 === 0; });
+        function line(get, label, color) {
+            var W = 340, H = 120, pad = 8;
+            var pts = series.map(function (p, i) {
+                var x = pad + (i / (series.length - 1)) * (W - 2 * pad);
+                var y = H - pad - clamp01(get(p) / 100) * (H - 2 * pad);
+                return x.toFixed(1) + ',' + y.toFixed(1);
+            }).join(' ');
+            var marks = [0, 6, 12, 18, 24].map(function (h) {
+                var x = pad + (h / 24) * (W - 2 * pad);
+                return '<line x1="' + x.toFixed(1) + '" y1="' + pad + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad) + '" stroke="#f0eae5"/>' +
+                    '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + h + '</text>';
+            }).join('');
+            return '<div class="chart"><div class="chart-l">' + label + '</div>' +
+                '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+                '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fdfcfb"/>' + marks +
+                '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+                '<text x="' + pad + '" y="' + (pad + 8) + '" font-size="9" fill="#8a7d76">100%</text>' +
+                '</svg></div>';
+        }
+        return line(function (p) { return p.socEn; }, 'شحن بطارية الطاقة على مدار اليوم', '#4f8a7b') +
+            line(function (p) { return p.socPw; }, 'شحن بطارية القدرة على مدار اليوم', '#5c76ad');
+    }
+
+    function lossHTML() {
+        var d = day();
+        var rows = [
+            ['توليد البولي عند البانل', nf(d.pvGen)],
+            ['فاقد كنترولر البولي (5%)', nf(d.lossPv)],
+            ['توليد الهوا عند العمود', nf(d.windGen)],
+            ['فاقد التوحيد والبوست + القص عند 6 أمبير', nf(d.lossWind)],
+            ['فاقد كونفرتر البطارية الكبيرة', nf(d.enConvLoss)],
+            ['فاقد كونفرتر بطارية القدرة', nf(d.pwConvLoss)],
+            ['فاقد داخل البطارية الكبيرة', nf(d.enBattLoss + d.enSdLoss)],
+            ['فاقد داخل بطارية القدرة', nf(d.pwBattLoss + d.pwSdLoss)],
+            ['طاقة مترمية', nf(d.dumped)],
+            ['حمل مش متغذّي', nf(d.unmet)]
+        ];
+        return rows.map(function (r) {
+            return '<div class="row"><span class="row-n">' + r[0] + '</span><span class="row-v">' + r[1] + ' و.س</span></div>';
+        }).join('');
+    }
+
+    function fullTableHTML() {
+        var a = all();
+        var rows = [
+            ['توليد البولي، ك.و.س', nf(a.clear.pvGen / 1000, 2), nf(a.cloudy.pvGen / 1000, 2), nf(a.year.pvGen / 1000, 1)],
+            ['توليد الهوا، ك.و.س', nf(a.clear.windGen / 1000, 2), nf(a.cloudy.windGen / 1000, 2), nf(a.year.windGen / 1000, 1)],
+            ['الحمل اللي اتغذى، ك.و.س', nf(a.clear.loadServed / 1000, 2), nf(a.cloudy.loadServed / 1000, 2), nf(a.year.loadServed / 1000, 1)],
+            ['طاقة مترمية، ك.و.س', nf(a.clear.dumped / 1000, 2), nf(a.cloudy.dumped / 1000, 2), nf(a.year.dumped / 1000, 1)],
+            ['حمل مش متغذّي، ك.و.س', nf(a.clear.unmet / 1000, 2), nf(a.cloudy.unmet / 1000, 2), nf(a.year.unmet / 1000, 1)],
+            ['أقل شحن لبطارية الطاقة', pct(a.clear.enSocMin), pct(a.cloudy.enSocMin), pct(a.year.enSocMin)],
+            ['كفاءة التحويل', pct(a.clear.etaUsed), pct(a.cloudy.etaUsed), pct(a.year.etaUsed)],
+            ['الكفاءة الكلية (بالمترمي)', pct(a.clear.etaTotal), pct(a.cloudy.etaTotal), pct(a.year.etaTotal)]
+        ];
+        return '<table class="tbl"><thead><tr><th></th><th>يوم صافي</th><th>يوم غيم</th><th>السنة</th></tr></thead><tbody>' +
+            rows.map(function (r) {
+                return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+            }).join('') + '</tbody></table>';
+    }
+
+    var ASSUMPTIONS = [
+        ['المكان', 'العاصمة الإدارية الجديدة، 30.03 شمال و31.75 شرق. الإشعاع والهوا والحرارة كلهم من خلية NASA POWER عند 30.00 شمال و31.25 شرق (حوالي 45 كم غرب المكان) لمتوسطات 2001–2025.'],
+        ['الشمس', 'موديل سماء صافية (Haurwitz) مع مؤشر صفاء شهري معايَر على متوسط الإشعاع الشهري لنفس الخلية: من 0.58 في ديسمبر لـ0.70 في يونيو. البانل مايل 30 درجة ناحية الجنوب، يعني حوالي خط عرض المكان.'],
+        ['الهوا', 'متوسط سرعة الهوا 2.9 متر/ثانية على ارتفاع 2 متر لنفس الخلية، اتحوّل لـ3.65 متر/ثانية على 10 متر، وتوزيع Weibull بـ c = 4.12 و k = 2. يونيو أسرع شهر (3.3 متر/ثانية) وديسمبر أهدأ. منحنى توربين 0.8 متر قطر، Cp = 0.30، بداية 3 م/ث، 100 وات عند 10.5 م/ث، قطع عند 16 م/ث.'],
+        ['الكفاءات', 'كنترولر البولي 95%، التوحيد والبوست 85%، كونفرتر البطارية الكبيرة 95%، كونفرتر بطارية القدرة 90%.'],
+        ['البطاريات', 'الطاقة 12 فولت (600 وات ساعة افتراضيًا) بتفريغ لحد 50%، وكفاءة شحن 92% وتفريغ 95%. القدرة 12 فولت 9 أمبير ساعة (108 وات ساعة) بتفريغ لحد 30%، وكفاءة 90% و93%.'],
+        ['الحمل', 'الجدول الافتراضي: لمبتين 12 وات من 6 لـ11 بالليل، مروحة 15 وات من 11 لـ7، خرج USB 10 وات من 7 لـ10 بالليل، وإلكترونيات ESP32 والحساسات 0.7 وات على طول.'],
+        ['الحرارة', 'متوسطات الحرارة الشهرية من نفس الخلية. المكان أعلى من الخلية بحوالي 135 متر، فالحرارة الحقيقية أقل بحوالي درجة، وده في صالح البانل. NOCT 45 درجة، ومعامل حراري سالب 0.4% لكل درجة.'],
+        ['توزيع الشغل', 'البطارية الكبيرة بتاخد المكوّن البطيء من البالانس (فلتر 30 دقيقة)، وبطارية القدرة بتاخد القفزات السريعة وتغيّر الحمل.']
+    ];
+
+    function assumptionsHTML() {
+        return ASSUMPTIONS.map(function (r) {
+            return '<div class="row"><span class="row-n">' + r[0] + '</span><span class="row-v wide">' + r[1] + '</span></div>';
+        }).join('');
+    }
+
+    /* ============================== الرسم والتحديث ============================== */
+    function $(id) { return document.getElementById(id); }
+
+    function renderDerived() {
+        $('facts').innerHTML = factsHTML();
+        $('eff').innerHTML = effHTML();
+        var mo = monthsHTML();
+        $('monthsFacts').innerHTML = mo.facts;
+        $('monthsTable').innerHTML = mo.table;
+        $('charts').innerHTML = chartsHTML();
+        $('loss').innerHTML = lossHTML();
+        $('fullTable').innerHTML = fullTableHTML();
+        renderLive();
+        if (state.sel) renderSheet();
+    }
+
+    /** يحدّث أزرار الاختيار والجملة والقيم من غير ما يلمس الخانة اللي بتتكتب فيها. */
+    function syncControls() {
+        document.querySelectorAll('#controls [data-key]').forEach(function (el) {
+            var k = el.getAttribute('data-key');
+            var want = k === 'loadScale' ? String(cfg.loadScale) : String(cfg[k]);
+            if (el.value !== want) el.value = want;
+        });
+        var sv = $('scaleVal');
+        if (sv) sv.textContent = nf(cfg.loadScale * 100, 0) + '% من الحمل الأصلي';
+        document.querySelectorAll('[data-profile]').forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-profile') === state.profile);
+        });
+        document.querySelectorAll('[data-scenario]').forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-scenario') === state.scenario);
+        });
+        document.querySelectorAll('[data-month]').forEach(function (b) {
+            b.classList.toggle('on', b.getAttribute('data-month') === state.monthKey);
+        });
+        var bs = $('balanceSentence');
+        if (bs) {
+            var genDay = all().clear.pvGen + all().clear.windGen;
+            bs.textContent = 'الجدول اليومي (الافتراضي) بيوازن: ' + nf(demandSched(), 0) + ' وات ساعة في اليوم مقابل ' + nf(genDay, 0) +
+                ' وات ساعة توليد في يوم أبريل. و«كله شغال 24 ساعة» بيبقى ' + nf(demandAlways(), 0) + ' وات ساعة في اليوم، يعني عجز ' +
+                nf(demandAlways() - genDay, 0) + ' وات ساعة: البطارية بتفضي والحمل بيقطع.';
+        }
+    }
+
+    function renderAll() {
+        renderDerived();
+        syncControls();
+    }
+
+    function renderLive() {
+        var p = pointAt(day().series, state.hour);
+        $('schematic').innerHTML = schematicSVG(p, state.hour);
+        $('status').textContent = statusLine(p, state.hour);
+        $('hourOut').textContent = clock(state.hour);
+        var scrub = $('scrub');
+        if (scrub) scrub.value = String(state.hour);
+    }
+
+    function renderSheet() {
+        var info = sheetRows(state.sel);
+        var html = '<div class="sheet-back" data-sheet-close="1"></div><div class="sheet" role="dialog" aria-label="' + info.title + '">' +
+            '<div class="sheet-head"><div><h2 class="sheet-title">' + info.title + '</h2>' +
+            '<p class="sheet-time">الساعة ' + clock(state.hour) + ' من اليوم المعروض</p></div>' +
+            '<button type="button" class="sheet-x" data-sheet-close="1" aria-label="إغلاق">×</button></div>' +
+            '<div class="sheet-rows">' + info.rows.map(function (r) {
+                return '<div class="sheet-row"><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+            }).join('') + '</div>' +
+            (info.curve ? curveSVG(info.curve) : '') +
+            (info.note ? '<p class="cap">' + info.note + '</p>' : '') +
+            '</div>';
+        $('sheetHost').innerHTML = html;
+    }
+
+    function openPlan() {
+        state.planOpen = true;
+        $('planHost').innerHTML = '<div class="plan-back" data-plan-close="1"></div>' +
+            '<div class="plan-wrap"><div class="plan-bar"><span>الرسمة الكاملة — اسحب جوه الرسمة وشوف كل التفاصيل</span>' +
+            '<button type="button" class="plan-x" data-plan-close="1" aria-label="إغلاق">×</button></div>' +
+            '<div class="plan-scroll">' + planSVG() + '</div></div>';
+    }
+    function closePlan() { state.planOpen = false; $('planHost').innerHTML = ''; }
+    function closeSheet() { state.sel = null; $('sheetHost').innerHTML = ''; }
+
+    /* ============================== التشغيل ============================== */
+    var raf = null;
+    var lastT = 0;
+    function tick(t) {
+        if (!state.playing) return;
+        if (!lastT) lastT = t;
+        var dt = (t - lastT) / 1000;
+        lastT = t;
+        state.hour += (dt * 24) / 18; /* يوم كامل في 18 ثانية */
+        if (state.hour >= 24) state.hour -= 24;
+        renderLive();
+        raf = requestAnimationFrame(tick);
+    }
+    function play() {
+        if (state.playing) return;
+        state.playing = true;
+        lastT = 0;
+        var b = $('playBtn');
+        if (b) { b.textContent = '⏸ وقّف'; b.setAttribute('data-act', 'pause'); }
+        raf = requestAnimationFrame(tick);
+    }
+    function pause() {
+        state.playing = false;
+        if (raf) cancelAnimationFrame(raf);
+        var b = $('playBtn');
+        if (b) { b.textContent = '▶ شغّل اليوم'; b.setAttribute('data-act', 'play'); }
+    }
+
+    /* ============================== الأحداث ============================== */
+    var holdTimer = null;
+    function stopHold() {
+        if (holdTimer) { clearTimeout(holdTimer); clearInterval(holdTimer); holdTimer = null; }
+    }
+    function startHold(key, dir) {
+        stepVal(key, dir);
+        stopHold();
+        holdTimer = setTimeout(function () {
+            holdTimer = setInterval(function () { stepVal(key, dir); }, 110);
+        }, 450);
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        var b = e.target.closest('[data-step]');
+        if (!b) return;
+        e.preventDefault();
+        var p = b.getAttribute('data-step').split(':');
+        startHold(p[0], Number(p[1]));
+    }, { passive: false });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
+            if (e.target.closest && e.target.closest('[data-step]')) stopHold();
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        var el;
+        if ((el = t.closest('[data-step]'))) return; /* handled on pointerdown */
+        if ((el = t.closest('[data-act]'))) {
+            var act = el.getAttribute('data-act');
+            if (act === 'reset') {
+                Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
+                if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+                renderAll();
+            } else if (act === 'play') { play(); }
+            else if (act === 'pause') { pause(); }
+            return;
+        }
+        if ((el = t.closest('[data-profile]'))) { state.profile = el.getAttribute('data-profile'); renderAll(); return; }
+        if ((el = t.closest('[data-scenario]'))) { state.scenario = el.getAttribute('data-scenario'); renderAll(); return; }
+        if ((el = t.closest('[data-month]'))) { state.monthKey = el.getAttribute('data-month'); renderAll(); return; }
+        if ((el = t.closest('[data-plan-open]'))) { openPlan(); return; }
+        if ((el = t.closest('[data-plan-close]'))) { closePlan(); return; }
+        if ((el = t.closest('[data-sheet-close]'))) { closeSheet(); return; }
+        if ((el = t.closest('[data-id]'))) {
+            var id = el.getAttribute('data-id');
+            if (id.indexOf('sw-') === 0) {
+                var k = id.slice(3);
+                sw[k] = !sw[k];
+                renderAll();
+            } else {
+                state.sel = id;
+                renderSheet();
+            }
+            return;
+        }
+    });
+
+    document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (t.classList && t.classList.contains('val')) {
+            var key = t.getAttribute('data-key');
+            var raw = String(t.value).replace(/[^0-9.\-]/g, '');
+            var v = Number(raw);
+            if (raw !== '' && !isNaN(v)) {
+                cfg[key] = clampVal(key, v);
+                renderDerived();
+            }
+            return;
+        }
+        if (t.getAttribute && t.getAttribute('data-key') === 'loadScale') {
+            cfg.loadScale = Number(t.value);
+            var sv = $('scaleVal');
+            if (sv) sv.textContent = nf(cfg.loadScale * 100, 0) + '% من الحمل الأصلي';
+            renderDerived();
+            return;
+        }
+        if (t.id === 'scrub') {
+            state.hour = Number(t.value);
+            renderLive();
+        }
+    });
+
+    document.addEventListener('focusin', function (e) {
+        if (e.target.classList && e.target.classList.contains('val')) e.target.select();
+    });
+
+    document.addEventListener('blur', function (e) {
+        var t = e.target;
+        if (t.classList && t.classList.contains('val')) {
+            var key = t.getAttribute('data-key');
+            var nv = clampVal(key, Number(t.value) || cfg[key]);
+            if (nv !== cfg[key]) { cfg[key] = nv; renderAll(); }
+            else if (String(t.value) !== String(nv)) { t.value = String(nv); }
+        }
+    }, true);
+
+    /* ============================== الإقلاع ============================== */
+    $('assumptions').innerHTML = assumptionsHTML();
+    $('controls').innerHTML = controlsHTML();
+    renderAll();
+})();
+
+</script>
+</body>
+</html>
