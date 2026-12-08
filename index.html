@@ -250,7 +250,8 @@ var MODEL = (() => {
     vCutIn: 3,
     vRated: 10.5,
     vCutOut: 16,
-    pWindRated: 100,
+    // Real output tops out at 20 W on site, so the model caps the turbine there.
+    pWindRated: 20,
     etaWindConv: 0.85,
     // bridge rectifier + boost
     windBusLimit: 72,
@@ -894,7 +895,7 @@ var MODEL = (() => {
 
     var DEFAULTS = {
         lampW: 12, fanW: 15, usbW: 10, espW: 0.7,
-        pvWp: 100, windScale: 1, loadScale: 1,
+        pvWp: 100, windW: 20, windScale: 1, loadScale: 1,
         energyAh: 50, powerAh: 9,
         lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
         fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
@@ -904,7 +905,7 @@ var MODEL = (() => {
     Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
 
     var state = {
-        profile: 'schedule',
+        profile: 'always',
         scenario: 'clear',
         monthKey: 'apr',
         hour: 22,
@@ -940,6 +941,7 @@ var MODEL = (() => {
         SYS.usbW = cfg.usbW;
         SYS.electronicsW = cfg.espW;
         SYS.powerAh = cfg.powerAh;
+        SYS.pWindRated = cfg.windW;
         SYS.sched = {
             lamp1: [cfg.lamp1On, cfg.lamp1Off],
             lamp2: [cfg.lamp2On, cfg.lamp2Off],
@@ -991,7 +993,17 @@ var MODEL = (() => {
     }
 
     /* ------------------------------ المفاتيح ------------------------------ */
-    var FIELDS = [
+    function balanceText() {
+        var genDay = all().clear.pvGen + all().clear.windGen;
+        var part = function (d) {
+            return d > 0
+                ? 'عجز ' + nf(d, 0) + ' وات ساعة (البطارية بتفضي والحمل بيقطع)'
+                : 'فايض ' + nf(-d, 0) + ' وات ساعة';
+        };
+        return 'الافتراضي «كله شغال 24 ساعة»: ' + nf(demandAlways(), 0) + ' وات ساعة في اليوم مقابل ' + nf(genDay, 0) +
+            ' وات ساعة توليد في يوم أبريل، يعني ' + part(demandAlways() - genDay) +
+            '. و«الجدول اليومي» بيبقى ' + nf(demandSched(), 0) + ' وات ساعة، يعني ' + part(demandSched() - genDay) + '.';
+    }    var FIELDS = [
         { group: 'الأحمال', items: [
             { key: 'lampW', label: 'لمبة (وات)', min: 0, max: 200, step: 1 },
             { key: 'fanW', label: 'المروحة (وات)', min: 0, max: 200, step: 1 },
@@ -1010,6 +1022,7 @@ var MODEL = (() => {
         ]},
         { group: 'البولي والهوا', items: [
             { key: 'pvWp', label: 'قوة البولي (وات بيك)', min: 0, max: 1000, step: 5 },
+            { key: 'windW', label: 'قدرة التوربين (وات)', min: 0, max: 500, step: 1 },
             { key: 'windScale', label: 'مضاعف سرعة الهوا', min: 0.1, max: 3, step: 0.05 }
         ]},
         { group: 'البطاريات', items: [
@@ -1297,7 +1310,7 @@ var MODEL = (() => {
         s += wire('M160 190 V320'); s += fuse(160, 250, 'F1 7.5A');
         s += box(270, 120, 170, 70, 'كنترولر MPPT', '18 → 12 فولت', 'كفاءة 95%');
         s += wire('M355 190 V320');
-        s += box(480, 120, 170, 70, 'توربين هوا', '100 وات · PMSG', 'قطر 0.8 متر');
+        s += box(480, 120, 170, 70, 'توربين هوا', SYS.pWindRated + ' وات · PMSG', 'قطر 0.8 متر');
         s += wire('M565 190 V320'); s += fuse(565, 250, 'F2 7.5A');
         s += box(690, 120, 170, 70, 'توحيد + بوست', '3 → 12 فولت', 'حد 6 أمبير');
         s += wire('M775 190 V320');
@@ -1390,12 +1403,12 @@ var MODEL = (() => {
                 title = 'توربين الهوا';
                 rows = [
                     ['القدرة دلوقتي', fmtW(p.wind)],
-                    ['القدرة الاسمية', '100 وات'],
+                    ['القدرة الاسمية', SYS.pWindRated + ' وات'],
                     ['قطر الريشة', '0.8 متر'],
                     ['بداية الدوران', '3 متر/ثانية'],
                     ['الحد الأقصى', '6 أمبير على 12 فولت']
                 ];
-                curve = { label: 'قدرة الهوا على مدار اليوم، وات', get: function (x) { return x.wind; }, max: 100 };
+                curve = { label: 'قدرة الهوا على مدار اليوم، وات', get: function (x) { return x.wind; }, max: Math.max(10, SYS.pWindRated * 1.25) };
                 note = 'التوربين بيدخل على موحّد وبوست، والبوست محدود بـ6 أمبير يعني 72 وات على الباص.';
                 break;
             case 'mppt':
@@ -1406,7 +1419,7 @@ var MODEL = (() => {
             case 'boost':
                 title = 'توحيد + بوست';
                 rows = [['الداخل', fmtW(p.wind)], ['الخرج على الباص', fmtW(p.wind * 0.85)], ['الكفاءة', '85%'], ['حد التيار', '6 أمبير']];
-                curve = { label: 'خرج البوست، وات', get: function (x) { return x.wind * 0.85; }, max: 100 };
+                curve = { label: 'خرج البوست، وات', get: function (x) { return x.wind * 0.85; }, max: Math.max(10, SYS.pWindRated * 1.25) };
                 break;
             case 'esp':
                 title = 'لوحة ESP32 + INA219';
@@ -1567,13 +1580,10 @@ var MODEL = (() => {
         out += '<button type="button" class="reset" data-act="reset">رجّع كل القيم الافتراضية</button>';
         out += '<h3 class="sub">مستوى الحمل</h3><div class="scale"><input type="range" min="0.5" max="1.6" step="0.05" value="' + cfg.loadScale + '" data-key="loadScale" aria-label="مستوى الحمل"><span class="scale-val">' + nf(cfg.loadScale * 100, 0) + '% من الحمل الأصلي</span></div>';
         out += '<h3 class="sub">جدول الأحمال</h3><div class="choices">' +
-            '<button type="button" class="choice' + (state.profile === 'schedule' ? ' on' : '') + '" data-profile="schedule">الجدول اليومي (افتراضي، بيوازن)</button>' +
-            '<button type="button" class="choice' + (state.profile === 'always' ? ' on' : '') + '" data-profile="always">كله شغال 24 ساعة</button>' +
+            '<button type="button" class="choice' + (state.profile === 'always' ? ' on' : '') + '" data-profile="always">كله شغال 24 ساعة (افتراضي)</button>' +
+            '<button type="button" class="choice' + (state.profile === 'schedule' ? ' on' : '') + '" data-profile="schedule">الجدول اليومي (بيوازن)</button>' +
             '</div>';
-        var genDay = all().clear.pvGen + all().clear.windGen;
-        out += '<p class="cap strong" id="balanceSentence">الجدول اليومي (الافتراضي) بيوازن: ' + nf(demandSched(), 0) + ' وات ساعة في اليوم مقابل ' + nf(genDay, 0) +
-            ' وات ساعة توليد في يوم أبريل. و«كله شغال 24 ساعة» بيبقى ' + nf(demandAlways(), 0) + ' وات ساعة في اليوم، يعني عجز ' +
-            nf(demandAlways() - genDay, 0) + ' وات ساعة: البطارية بتفضي والحمل بيقطع.</p>';
+        out += '<p class="cap strong" id="balanceSentence">' + balanceText() + '</p>';
         out += '<h3 class="sub">اليوم اللي بيتعرض</h3><div class="choices">' +
             '<button type="button" class="choice' + (state.scenario === 'clear' ? ' on' : '') + '" data-scenario="clear">يوم صافي (أبريل)</button>' +
             '<button type="button" class="choice' + (state.scenario === 'cloudy' ? ' on' : '') + '" data-scenario="cloudy">يوم غيم (ديسمبر)</button>' +
@@ -1732,10 +1742,10 @@ var MODEL = (() => {
     var ASSUMPTIONS = [
         ['المكان', 'العاصمة الإدارية الجديدة، 30.03 شمال و31.75 شرق. الإشعاع والهوا والحرارة كلهم من خلية NASA POWER عند 30.00 شمال و31.25 شرق (حوالي 45 كم غرب المكان) لمتوسطات 2001–2025.'],
         ['الشمس', 'موديل سماء صافية (Haurwitz) مع مؤشر صفاء شهري معايَر على متوسط الإشعاع الشهري لنفس الخلية: من 0.58 في ديسمبر لـ0.70 في يونيو. البانل مايل 30 درجة ناحية الجنوب، يعني حوالي خط عرض المكان.'],
-        ['الهوا', 'متوسط سرعة الهوا 2.9 متر/ثانية على ارتفاع 2 متر لنفس الخلية، اتحوّل لـ3.65 متر/ثانية على 10 متر، وتوزيع Weibull بـ c = 4.12 و k = 2. يونيو أسرع شهر (3.3 متر/ثانية) وديسمبر أهدأ. منحنى توربين 0.8 متر قطر، Cp = 0.30، بداية 3 م/ث، 100 وات عند 10.5 م/ث، قطع عند 16 م/ث.'],
+        ['الهوا', 'متوسط سرعة الهوا 2.9 متر/ثانية على ارتفاع 2 متر لنفس الخلية، اتحوّل لـ3.65 متر/ثانية على 10 متر، وتوزيع Weibull بـ c = 4.12 و k = 2. يونيو أسرع شهر (3.3 متر/ثانية) وديسمبر أهدأ. منحنى توربين 0.8 متر قطر، Cp = 0.30، بداية 3 م/ث، وقطع عند 16 م/ث. سقف الخرج في الإعدادات الافتراضية 20 وات لأن ده اللي بيتحقق فعلاً على الأرض (مش 100 وات اللي على الورق)، والمنحنى بيوصل للسقف عند حوالي 6 م/ث. تقدر تغيّره من خانة قدرة التوربين.'],
         ['الكفاءات', 'كنترولر البولي 95%، التوحيد والبوست 85%، كونفرتر البطارية الكبيرة 95%، كونفرتر بطارية القدرة 90%.'],
         ['البطاريات', 'الطاقة 12 فولت (600 وات ساعة افتراضيًا) بتفريغ لحد 50%، وكفاءة شحن 92% وتفريغ 95%. القدرة 12 فولت 9 أمبير ساعة (108 وات ساعة) بتفريغ لحد 30%، وكفاءة 90% و93%.'],
-        ['الحمل', 'الجدول الافتراضي: لمبتين 12 وات من 6 لـ11 بالليل، مروحة 15 وات من 11 لـ7، خرج USB 10 وات من 7 لـ10 بالليل، وإلكترونيات ESP32 والحساسات 0.7 وات على طول.'],
+        ['الحمل', 'الافتراضي «كله شغال 24 ساعة»: لمبتين 12 وات + مروحة 15 + USB 10 + إلكترونيات 0.7 = 49.7 وات على طول اليوم، يعني 1,193 وات ساعة في اليوم. وفي خيار «الجدول اليومي»: لمبتين من 6 لـ11 بالليل، مروحة من 11 لـ7، خرج USB من 7 لـ10 بالليل، وإلكترونيات ESP32 والحساسات 0.7 وات على طول.'],
         ['الحرارة', 'متوسطات الحرارة الشهرية من نفس الخلية. المكان أعلى من الخلية بحوالي 135 متر، فالحرارة الحقيقية أقل بحوالي درجة، وده في صالح البانل. NOCT 45 درجة، ومعامل حراري سالب 0.4% لكل درجة.'],
         ['توزيع الشغل', 'البطارية الكبيرة بتاخد المكوّن البطيء من البالانس (فلتر 30 دقيقة)، وبطارية القدرة بتاخد القفزات السريعة وتغيّر الحمل.']
     ];
@@ -1781,12 +1791,7 @@ var MODEL = (() => {
             b.classList.toggle('on', b.getAttribute('data-month') === state.monthKey);
         });
         var bs = $('balanceSentence');
-        if (bs) {
-            var genDay = all().clear.pvGen + all().clear.windGen;
-            bs.textContent = 'الجدول اليومي (الافتراضي) بيوازن: ' + nf(demandSched(), 0) + ' وات ساعة في اليوم مقابل ' + nf(genDay, 0) +
-                ' وات ساعة توليد في يوم أبريل. و«كله شغال 24 ساعة» بيبقى ' + nf(demandAlways(), 0) + ' وات ساعة في اليوم، يعني عجز ' +
-                nf(demandAlways() - genDay, 0) + ' وات ساعة: البطارية بتفضي والحمل بيقطع.';
-        }
+        if (bs) bs.textContent = balanceText();
     }
 
     function renderAll() {
@@ -1963,4 +1968,4 @@ var MODEL = (() => {
 
 </script>
 </body>
-</html>
+    </html>
