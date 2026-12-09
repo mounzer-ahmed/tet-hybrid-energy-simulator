@@ -125,7 +125,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
     <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
-  <p class="build">نسخة 6 · 9 ديسمبر 2026، 4:05 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+  <p class="build">نسخة 7 · 9 ديسمبر 2026، 4:20 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -168,6 +168,11 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
   <section>
     <h2>على مدار اليوم</h2>
     <div id="charts"></div>
+  </section>
+
+  <section>
+    <h2>سبع أيام ورا بعض</h2>
+    <div id="multi"></div>
   </section>
 
   <section>
@@ -228,6 +233,7 @@ var MODEL = (() => {
     pointAt: () => pointAt,
     runAll: () => runAll,
     runDay: () => runDay,
+    runDays: () => runDays,
     runMonth: () => runMonth,
     runYear: () => runYear
   });
@@ -881,6 +887,59 @@ var MODEL = (() => {
       jun: runMonth(params, 6)
     };
   }
+  /** عدة أيام ورا بعض على نفس البطاريات: الحالة بتنتقل من يوم ليوم، والطقس بيتغير يوم بيوم بمولّد ثابت. */
+  function runDays(params, month, day0, days) {
+    var _a, _b;
+    const dtMin = 5;
+    const sim = {
+      en: energyBattery(params.energyAh, params.socStart),
+      pw: powerBattery(),
+      acc: newAcc(),
+      pslow: 0,
+      enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
+      pwOn: ((_b = params.switches) == null ? void 0 : _b.power) !== false
+    };
+    const rand = mulberry32(20261208 + month * 31);
+    for (let skip = 1; skip < day0; skip++) gauss(rand);
+    const out = [];
+    const last = Math.min(DAYS_IN_MONTH[month - 1], day0 + days - 1);
+    for (let day = day0; day <= last; day++) {
+      const n = dayOfYear(month, day);
+      const spread = Math.exp(0.18 * gauss(rand) - 0.5 * 0.18 * 0.18);
+      const ktDay = Math.min(1.02, Math.max(0.22, KT_MONTH[month - 1] * spread));
+      const steps = buildSteps(month, n, ktDay, dtMin, params, (month * 100 + day) * 7919, false);
+      const before = { served: sim.acc.loadServed, unmet: sim.acc.unmet, dumped: sim.acc.dumped, pvBus: sim.acc.pvBus, windGen: sim.acc.windGen };
+      const socStart = sim.en.soc, pwStart = sim.pw.soc;
+      let enMin = 1, pwMin = 1;
+      const series = [];
+      runSteps(steps, sim, (s, _sim, i, flow) => {
+        sim.acc.windGen += s.mech * s.dtH;
+        sim.acc.windClip += s.clip * s.dtH;
+        if (sim.en.soc < enMin) enMin = sim.en.soc;
+        if (sim.pw.soc < pwMin) pwMin = sim.pw.soc;
+        series.push({ t: i * s.dtH, pv: s.pvBus, wind: s.windBus, load: s.load, socEn: sim.en.soc * 100, socPw: sim.pw.soc * 100, enFlow: flow.en, pwFlow: flow.pw, dump: flow.dump, unmet: flow.unmet, parts: s.parts });
+      });
+      out.push({
+        index: out.length + 1,
+        day,
+        kt: ktDay,
+        socStart,
+        socEnd: sim.en.soc,
+        pwStart,
+        pwEnd: sim.pw.soc,
+        enMin,
+        pwMin,
+        demand: sim.acc.loadServed - before.served + (sim.acc.unmet - before.unmet),
+        served: sim.acc.loadServed - before.served,
+        unmet: sim.acc.unmet - before.unmet,
+        dumped: sim.acc.dumped - before.dumped,
+        pvGen: (sim.acc.pvBus - before.pvBus) / SYS.etaMppt,
+        windGen: sim.acc.windGen - before.windGen,
+        series
+      });
+    }
+    return out;
+  }
   var monthName = (m) => MONTHS[m - 1];
   return __toCommonJS(model_exports);
 })();
@@ -912,6 +971,7 @@ var MODEL = (() => {
     var state = {
         profile: 'always',
         hourAuto: false,
+        multi: { days: 7, day0: 15, sel: 1 },
         scenario: 'clear',
         monthKey: 'apr',
         hour: 22,
@@ -940,6 +1000,9 @@ var MODEL = (() => {
     /* ---------- الموديل: أي تغيير في الأرقام يروح على SYS قبل الحساب ---------- */
     var cache = null;
     var cacheKey = '';
+    var multiCache = null;
+    var multiKey = '';
+    var MULTI_CHOICES = [3, 7, 14];
 
     function applyCfg() {
         SYS.lampW = cfg.lampW;
@@ -1715,6 +1778,110 @@ var MODEL = (() => {
         };
     }
 
+    function multiRun() {
+        var m = state.multi;
+        var key = JSON.stringify([cfg, sw, state.profile, m.days, m.day0]);
+        if (multiCache && key === multiKey) return multiCache;
+        applyCfg();
+        multiCache = MODEL.runDays(params(), 4, m.day0, m.days);
+        multiKey = key;
+        return multiCache;
+    }
+
+    function stripSVG(rows) {
+        var W = 340, H = 120, pad = 10;
+        var per = rows[0].series.length;
+        var total = rows.length * per;
+        var xOf = function (g) { return pad + (g / (total - 1)) * (W - 2 * pad); };
+        var yOf = function (v) { return H - pad - clamp01(v / 100) * (H - 2 * pad); };
+        var out = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fdfcfb"/>';
+        rows.forEach(function (r, k) {
+            if (k === state.multi.sel - 1) {
+                out += '<rect x="' + xOf(k * per).toFixed(1) + '" y="0" width="' + (xOf((k + 1) * per) - xOf(k * per)).toFixed(1) + '" height="' + H + '" fill="#f3f7f6"/>';
+            }
+            out += '<line x1="' + xOf(k * per).toFixed(1) + '" y1="' + pad + '" x2="' + xOf(k * per).toFixed(1) + '" y2="' + (H - pad) + '" stroke="#e6ded8"/>';
+            out += '<text x="' + (xOf(k * per + per / 2)).toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + r.index + '</text>';
+        });
+        out += '<line x1="' + xOf(total - 1).toFixed(1) + '" y1="' + pad + '" x2="' + xOf(total - 1).toFixed(1) + '" y2="' + (H - pad) + '" stroke="#e6ded8"/>';
+        var pts = [];
+        rows.forEach(function (r, k) {
+            r.series.forEach(function (p, i) {
+                if (i % 6 === 0 || i === per - 1) pts.push(xOf(k * per + i).toFixed(1) + ',' + yOf(p.socEn).toFixed(1));
+            });
+        });
+        out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#4f8a7b" stroke-width="2" stroke-linejoin="round"/>';
+        out += '<text x="' + pad + '" y="' + (pad + 8) + '" font-size="9" fill="#8a7d76">100%</text>';
+        out += '<text x="' + pad + '" y="' + (H - pad - 2) + '" font-size="9" fill="#8a7d76">0%</text>';
+        return '<div class="chart"><div class="chart-l">شحن بطارية الطاقة على مدار الأيام (' + rows.length + ' أيام، اليوم المختار مظلل)</div>' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + out + '</svg></div>';
+    }
+
+    function dayChartSVG(sel) {
+        var W = 340, H = 120, pad = 8;
+        var s = sel.series.filter(function (_, i) { return i % 6 === 0; });
+        var max = 1;
+        s.forEach(function (p) { max = Math.max(max, p.load, p.pv + p.wind); });
+        var line = function (get, color, width) {
+            var pts = s.map(function (p, i) {
+                var x = pad + (i / (s.length - 1)) * (W - 2 * pad);
+                var y = H - pad - clamp01(get(p) / max) * (H - 2 * pad);
+                return x.toFixed(1) + ',' + y.toFixed(1);
+            }).join(' ');
+            return '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="' + (width || 2) + '" stroke-linejoin="round"/>';
+        };
+        var marks = [0, 6, 12, 18, 24].map(function (h) {
+            var x = pad + (h / 24) * (W - 2 * pad);
+            return '<line x1="' + x.toFixed(1) + '" y1="' + pad + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad) + '" stroke="#f0eae5"/>' +
+                '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + h + '</text>';
+        }).join('');
+        return '<div class="chart"><div class="chart-l">اليوم ' + sel.index + ' · الحمل (أحمر) والتوليد بولي + هوا (أخضر) بالوات، أعلى قيمة ' + nf(max, 0) + ' وات</div>' +
+            '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+            '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fdfcfb"/>' + marks +
+            line(function (p) { return p.pv + p.wind; }, '#4f8a7b') +
+            line(function (p) { return p.load; }, '#b4534a') +
+            '</svg></div>';
+    }
+
+    function multiHTML() {
+        var rows = multiRun();
+        var sel = rows[Math.min(rows.length, Math.max(1, state.multi.sel)) - 1];
+        var month = MODEL.monthName(4);
+        var out = '<div class="choices">' + MULTI_CHOICES.map(function (d) {
+            return '<button type="button" class="choice' + (state.multi.days === d ? ' on' : '') + '" style="flex:1 1 30%" data-mdays="' + d + '">' + d + ' أيام</button>';
+        }).join('') + '</div>';
+        out += '<p class="cap">البداية ' + state.multi.day0 + ' ' + month + '، والبطاريتين بيكملوا من يوم ليوم (مش كل يوم من الأول). ' +
+            'الأيام دي بنفس مؤشر الصفاء اللي لكل يوم في قسم «الشهور» لشهر ' + month + '، بس الحساب هنا بخطوة 5 دقايق وبيبدأ من شحن البطارية اللي انت محدده فوق. ' +
+            'مش توقعات جوية ولا قياس: نفس الموديل بس متشغل ورا بعض.</p>';
+        out += stripSVG(rows);
+        out += '<div style="overflow-x:auto"><table class="tbl" style="min-width:430px;font-size:12.5px"><thead><tr><th>اليوم</th><th>التاريخ</th><th>الطلب</th><th>اتغذى</th><th>الناقص</th><th>أقل شحن</th><th>آخر اليوم</th></tr></thead><tbody>';
+        rows.forEach(function (r) {
+            var on = r.index === sel.index;
+            out += '<tr data-mday="' + r.index + '" style="cursor:pointer' + (on ? ';background:#eef4f2' : '') + '">' +
+                '<th>يوم ' + r.index + '</th>' +
+                '<td>' + r.day + ' ' + month + '</td>' +
+                '<td>' + nf(r.demand, 0) + '</td>' +
+                '<td>' + nf(r.served, 0) + '</td>' +
+                '<td>' + nf(r.unmet, 0) + '</td>' +
+                '<td>' + nf(r.enMin * 100, 0) + '%</td>' +
+                '<td>' + nf(r.socEnd * 100, 0) + '%</td>' +
+                '</tr>';
+        });
+        out += '</tbody></table></div>';
+        out += '<p class="cap">الأرقام بالوات ساعة. دوس على أي يوم في الجدول تشوفه لوحده تحت.</p>';
+        out += '<h3 class="sub">اليوم ' + sel.index + ' من ' + rows.length + ' · ' + sel.day + ' ' + month + ' · مؤشر الصفاء ' + nf(sel.kt, 2) + '</h3>';
+        out += '<div class="facts">' +
+            '<div class="fact"><div class="fact-l">الطلب</div><div class="fact-v">' + nf(sel.demand, 0) + ' وات ساعة</div></div>' +
+            '<div class="fact"><div class="fact-l">اللي اتغذى</div><div class="fact-v">' + nf(sel.served, 0) + ' وات ساعة</div></div>' +
+            '<div class="fact"><div class="fact-l">الناقص</div><div class="fact-v">' + nf(sel.unmet, 0) + ' وات ساعة</div></div>' +
+            '<div class="fact"><div class="fact-l">التوليد</div><div class="fact-v">' + nf(sel.pvGen + sel.windGen, 0) + ' وات ساعة</div></div>' +
+            '<div class="fact"><div class="fact-l">المترمي</div><div class="fact-v">' + nf(sel.dumped, 0) + ' وات ساعة</div></div>' +
+            '<div class="fact"><div class="fact-l">أقل شحن في اليوم</div><div class="fact-v">' + nf(sel.enMin * 100, 0) + '%</div></div>' +
+            '<div class="fact"><div class="fact-l">شحن آخر اليوم</div><div class="fact-v">' + nf(sel.socStart * 100, 0) + '% → ' + nf(sel.socEnd * 100, 0) + '%</div></div>' +
+            '</div>';
+        out += dayChartSVG(sel);
+        return out;
+    }
+
     function chartsHTML() {
         var d = day();
         var series = d.series.filter(function (_, i) { return i % 12 === 0; });
@@ -1809,6 +1976,8 @@ var MODEL = (() => {
         $('monthsChoice').innerHTML = mo.choice;
         $('monthsFacts').innerHTML = mo.facts;
         $('monthsTable').innerHTML = mo.table;
+        var mu = $('multi');
+        if (mu) mu.innerHTML = multiHTML();
         $('charts').innerHTML = chartsHTML();
         $('loss').innerHTML = lossHTML();
         $('fullTable').innerHTML = fullTableHTML();
@@ -1948,6 +2117,8 @@ var MODEL = (() => {
             return;
         }
         if ((el = t.closest('[data-profile]'))) { state.profile = el.getAttribute('data-profile'); state.hourAuto = false; renderAll(); return; }
+        if ((el = t.closest('[data-mdays]'))) { state.multi.days = Number(el.getAttribute('data-mdays')); state.multi.sel = 1; multiCache = null; renderAll(); return; }
+        if ((el = t.closest('[data-mday]'))) { state.multi.sel = Number(el.getAttribute('data-mday')); renderDerived(); return; }
         if ((el = t.closest('[data-scenario]'))) { state.scenario = el.getAttribute('data-scenario'); renderAll(); return; }
         if ((el = t.closest('[data-month]'))) { state.monthKey = el.getAttribute('data-month'); renderAll(); return; }
         if ((el = t.closest('[data-plan-open]'))) { openPlan(); return; }
