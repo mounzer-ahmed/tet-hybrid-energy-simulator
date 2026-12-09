@@ -125,7 +125,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
     <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
-  <p class="build">نسخة 8 · 9 ديسمبر 2026، 5:05 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+  <p class="build">نسخة 9 · 9 ديسمبر 2026، 5:25 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -154,6 +154,8 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <input id="scrub" type="range" min="0" max="23.99" step="0.05" value="22" aria-label="الساعة من اليوم">
     <div id="schematic" class="schematic"></div>
     <p id="status" class="status"></p>
+    <p id="verdict" class="cap strong"></p>
+    <p id="verdictWhy" class="cap"></p>
     <p class="cap">دوس على أي عنصر في الرسمة (البانل، التوربين، بطارية، لمبة، المروحة، الباص) تشوف تفاصيله للساعة اللي واقفة عليها. والمفاتيح اللي تحت كل حمل والبطاريات بتفصل الفرع بجد.</p>
   </section>
 
@@ -1681,6 +1683,33 @@ var MODEL = (() => {
             'الحمل اللي اتغذى ' + nf(st.loadServed, 0) + ' وات ساعة والناقص ' + nf(st.unmet, 0) + ' وات ساعة.';
     }
 
+    function verdictOf(d) {
+        var demand = d.loadServed + d.unmet;
+        var gen = d.pvGen + d.windGen;
+        var socStart = d.series.length ? d.series[0].socEn : d.enSocEnd * 100;
+        var socEnd = d.enSocEnd * 100;
+        var minSoc = d.enSocMin * 100;
+        var kind = d.unmet > 1 ? 'deficit' : (socEnd < socStart - 1 || minSoc <= 51 ? 'edge' : 'stable');
+        return { demand: demand, gen: gen, served: d.loadServed, unmet: d.unmet, socStart: socStart, socEnd: socEnd, minSoc: minSoc, kind: kind };
+    }
+
+    function verdictText(v) {
+        var head = 'بننتج ' + nf(v.gen, 0) + ' وات ساعة في اليوم، وغذّينا ' + nf(v.served, 0) + ' من ' + nf(v.demand, 0) + ' وات ساعة. ';
+        if (v.kind === 'deficit') {
+            return head + 'الحكم: معجز — ' + nf(v.unmet, 0) + ' وات ساعة من الحمل اتقطعت، والشحن نزل لحد ' + nf(v.minSoc, 0) + '%.';
+        }
+        if (v.kind === 'edge') {
+            return head + 'الحكم: على الخافة — مفيش حمل اتقطع، بس البطارية نزلت لحد ' + nf(v.minSoc, 0) + '% وخلصت اليوم على ' + nf(v.socEnd, 0) + '% بعد ما بدأت بـ' + nf(v.socStart, 0) + '%.';
+        }
+        return head + 'الحكم: مستقر — مفيش حمل اتقطع، والشحن خلص اليوم على ' + nf(v.socEnd, 0) + '% وهو بدأ بـ' + nf(v.socStart, 0) + '%.';
+    }
+
+    function verdictWhyText() {
+        return 'مستقر = مفيش حمل اتقطع والشحن آخر اليوم مش أقل من اللي بدأ بيه. ' +
+            'على الخافة = مفيش قطع بس البطارية نزلت لأرضيتها (50%) أو خلصت اليوم أقل من اللي بدأت بيه. ' +
+            'معجز = فيه حمل اتقطع فعلاً. الأرقام دي على اليوم المعروض بالظبط، والساعات اللي انت كاتبها فوق هي اللي بتحكم.';
+    }
+
     function dayNoteText() {
         var d = day();
         var demand = d.loadServed + d.unmet;
@@ -2018,6 +2047,10 @@ var MODEL = (() => {
         var p = pointAt(day().series, state.hour);
         $('schematic').innerHTML = schematicSVG(p, state.hour);
         $('status').textContent = statusLine(p, state.hour);
+        var vd = $('verdict');
+        if (vd) vd.textContent = verdictText(verdictOf(day()));
+        var vw = $('verdictWhy');
+        if (vw) vw.textContent = verdictWhyText();
         $('hourOut').textContent = clock(state.hour);
         var scrub = $('scrub');
         if (scrub) scrub.value = String(state.hour);
