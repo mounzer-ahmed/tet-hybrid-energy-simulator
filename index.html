@@ -125,7 +125,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
     <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
-  <p class="build">نسخة 5 · 9 ديسمبر 2026، 3:55 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+  <p class="build">نسخة 6 · 9 ديسمبر 2026، 4:05 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -911,6 +911,7 @@ var MODEL = (() => {
 
     var state = {
         profile: 'always',
+        hourAuto: false,
         scenario: 'clear',
         monthKey: 'apr',
         hour: 22,
@@ -999,6 +1000,16 @@ var MODEL = (() => {
     }
 
     /* ------------------------------ المفاتيح ------------------------------ */
+    var HOUR_KEYS = ['lamp1On', 'lamp1Off', 'lamp2On', 'lamp2Off', 'fanOn', 'fanOff', 'usbOn', 'usbOff'];
+
+    function profileNoteText() {
+        if (state.profile === 'schedule') {
+            return (state.hourAuto ? 'فعّلنا «الجدول اليومي» لوحده عشان تعديل الساعات يتحسب. ' : '') +
+                '«الجدول اليومي» مفعّل، والساعات فوق داخلة في الحساب.';
+        }
+        return 'دلوقتي «كله شغال 24 ساعة»، فالساعات فوق مش داخلة في الحساب. غيّر أي ساعة والجدول اليومي هيتفعل لوحده.';
+    }
+
     function balanceText() {
         var genDay = all().clear.pvGen + all().clear.windGen;
         var part = function (d) {
@@ -1589,7 +1600,8 @@ var MODEL = (() => {
         out += '<h3 class="sub">جدول الأحمال</h3><div class="choices">' +
             '<button type="button" class="choice' + (state.profile === 'always' ? ' on' : '') + '" data-profile="always">كله شغال 24 ساعة (افتراضي)</button>' +
             '<button type="button" class="choice' + (state.profile === 'schedule' ? ' on' : '') + '" data-profile="schedule">الجدول اليومي (بيوازن)</button>' +
-            '</div>';
+            '</div>' +
+            '<p class="cap strong" id="profileNote">' + profileNoteText() + '</p>';
         out += '<p class="cap strong" id="balanceSentence">' + balanceText() + '</p>';
         out += '<h3 class="sub">اليوم اللي بيتعرض</h3><div class="choices">' +
             '<button type="button" class="choice' + (state.scenario === 'clear' ? ' on' : '') + '" data-scenario="clear">يوم صافي (أبريل)</button>' +
@@ -1824,6 +1836,8 @@ var MODEL = (() => {
         });
         var bs = $('balanceSentence');
         if (bs) bs.textContent = balanceText();
+        var pn = $('profileNote');
+        if (pn) pn.textContent = profileNoteText();
     }
 
     function renderAll() {
@@ -1933,7 +1947,7 @@ var MODEL = (() => {
             else if (act === 'pause') { pause(); }
             return;
         }
-        if ((el = t.closest('[data-profile]'))) { state.profile = el.getAttribute('data-profile'); renderAll(); return; }
+        if ((el = t.closest('[data-profile]'))) { state.profile = el.getAttribute('data-profile'); state.hourAuto = false; renderAll(); return; }
         if ((el = t.closest('[data-scenario]'))) { state.scenario = el.getAttribute('data-scenario'); renderAll(); return; }
         if ((el = t.closest('[data-month]'))) { state.monthKey = el.getAttribute('data-month'); renderAll(); return; }
         if ((el = t.closest('[data-plan-open]'))) { openPlan(); return; }
@@ -1961,6 +1975,11 @@ var MODEL = (() => {
             var v = Number(raw);
             if (raw !== '' && !isNaN(v)) {
                 cfg[key] = clampVal(key, v);
+                if (HOUR_KEYS.indexOf(key) >= 0 && state.profile !== 'schedule') {
+                    state.profile = 'schedule';
+                    state.hourAuto = true;
+                    syncControls();
+                }
                 renderDerived();
             }
             return;
