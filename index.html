@@ -125,7 +125,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
     <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
-  <p class="build">نسخة 9 · 9 ديسمبر 2026، 5:25 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+  <p class="build">نسخة 10 · 9 ديسمبر 2026، 5:15 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -137,7 +137,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
   <section>
     <h2>الكفاءة</h2>
     <div id="eff" class="facts"></div>
-    <p class="cap">كفاءة التحويل بتحسب اللي دخل السيستم فعلاً، والكفاءة الكلية بتحسب الطاقة المترمية فاقد كمان.</p>
+    <p class="cap">كفاءة التحويل بتحسب اللي دخل السيستم فعلاً، والكفاءة الكلية بتحسب الطاقة المترمية فاقد كمان. ولو الكفاءة الكلية طلعت أكتر من 100%، معناها إن البطارية نزلت عن شحن أول اليوم، فاللي اتغذى أكتر من اللي اتولد في نفس اليوم.</p>
   </section>
 
   <section>
@@ -409,7 +409,7 @@ var MODEL = (() => {
   function fuseLabel(watts, volts = SYS.busV) {
     var _a;
     const amps = watts / volts;
-    const size = (_a = FUSE_SIZES.find((f) => f >= amps * 1.1)) != null ? _a : FUSE_SIZES[FUSE_SIZES.length - 1];
+    const size = (_a = FUSE_SIZES.find((f) => f >= amps * 1.25)) != null ? _a : FUSE_SIZES[FUSE_SIZES.length - 1];
     return `${size} A`;
   }
   function loadParts(hour, month, scale, sw, profile = "schedule") {
@@ -1075,6 +1075,29 @@ var MODEL = (() => {
         return 'دلوقتي «كله شغال 24 ساعة»، فالساعات فوق مش داخلة في الحساب. غيّر أي ساعة والجدول اليومي هيتفعل لوحده.';
     }
 
+    function hoursText() {
+        var rows = [
+            ['لمبة 1', cfg.lamp1On, cfg.lamp1Off],
+            ['لمبة 2', cfg.lamp2On, cfg.lamp2Off],
+            ['المروحة', cfg.fanOn, cfg.fanOff],
+            ['USB', cfg.usbOn, cfg.usbOff]
+        ];
+        var parts = [];
+        var full = [];
+        rows.forEach(function (r) {
+            var a = r[1], b = r[2];
+            var h = b > a ? b - a : 24 - a + b;
+            parts.push(r[0] + ': من ' + nf(a, 0) + ' لـ ' + nf(b, 0) + ' = ' + nf(h, 0) + ' ساعة');
+            if (h >= 24) full.push(r[0]);
+        });
+        var out = 'الساعات اللي داخلة في الحساب دلوقتي: ' + parts.join(' · ') + ' · الإلكترونيات 24 ساعة.';
+        if (full.length) {
+            out += ' خد بالك: ' + full.join(' و ') + ' «من» و«لساعة» زي بعض، يعني شغالين 24 ساعة كاملة. ' +
+                'لو عايز عدد ساعات أقل خلي الرقمين مختلفين، مثلاً من 6 لـ24 = 18 ساعة.';
+        }
+        return out;
+    }
+
     function balanceText() {
         var genDay = all().clear.pvGen + all().clear.windGen;
         var part = function (d) {
@@ -1148,10 +1171,11 @@ var MODEL = (() => {
         return s;
     }
 
-    function switchSVG(x, y, on, label, id) {
+    function switchSVG(x, y, on, label, id, live) {
+        var lit = on && live !== false;
         return '<g data-id="' + id + '" role="button" tabindex="0" aria-label="' + label + '" style="cursor:pointer">' +
             '<rect x="' + (x - 20) + '" y="' + (y - 13) + '" width="40" height="26" fill="transparent"/>' +
-            '<rect x="' + (x - 14) + '" y="' + (y - 8) + '" width="28" height="16" rx="8" fill="' + (on ? '#73a89a' : '#b9aea7') + '" opacity="' + (on ? 1 : 0.6) + '"/>' +
+            '<rect x="' + (x - 14) + '" y="' + (y - 8) + '" width="28" height="16" rx="8" fill="' + (lit ? '#73a89a' : '#b9aea7') + '" opacity="' + (lit ? 1 : 0.6) + '"/>' +
             '<circle cx="' + (on ? x + 6 : x - 6) + '" cy="' + y + '" r="5.5" fill="#fff"/>' +
             '</g>';
     }
@@ -1316,9 +1340,9 @@ var MODEL = (() => {
                 '<circle cx="' + cx + '" cy="391" r="8.5" fill="' + (on && frac > 0.05 ? '#f6d98c' : '#e8e5e2') + '" stroke="#e3dbd5"/>' +
                 '<rect x="' + (cx - 4) + '" y="399" width="8" height="5" rx="1.5" fill="#a9b1b6"/>' +
                 '<text x="' + cx + '" y="416" text-anchor="middle" font-size="9" fill="' + (on ? '#5b4a44' : '#b9aea7') + '">' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2') + '</text>' +
-                '<text x="' + cx + '" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (on && w > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (on ? (w > 0.2 ? fmtW(w) : 'مطفي') : 'مفصول') + '</text>' +
+                '<text x="' + cx + '" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (on && w > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (on ? (w > 0.2 ? fmtW(w) : 'مطفي دلوقتي') : 'مفصول') + '</text>' +
                 '</g>';
-            s += switchSVG(cx, 452, !!on, 'مفتاح ' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2'), 'sw-' + id);
+            s += switchSVG(cx, 452, !!on, 'مفتاح ' + (id === 'lamp1' ? 'لمبة 1' : 'لمبة 2'), 'sw-' + id, w > 0.2);
         });
 
         /* المروحة */
@@ -1331,9 +1355,9 @@ var MODEL = (() => {
             }).join('') +
             '</g><circle cx="220" cy="392" r="2.4" fill="#7f8b93"/>' +
             '<text x="220" y="416" text-anchor="middle" font-size="9" fill="' + (sw.fan ? '#5b4a44' : '#b9aea7') + '">المروحة</text>' +
-            '<text x="220" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.fan && parts.fan > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.fan ? (parts.fan > 0.2 ? fmtW(parts.fan) : 'مطفي') : 'مفصول') + '</text>' +
+            '<text x="220" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.fan && parts.fan > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.fan ? (parts.fan > 0.2 ? fmtW(parts.fan) : 'مطفي دلوقتي') : 'مفصول') + '</text>' +
             '</g>';
-        s += switchSVG(220, 452, !!sw.fan, 'مفتاح المروحة', 'sw-fan');
+        s += switchSVG(220, 452, !!sw.fan, 'مفتاح المروحة', 'sw-fan', parts.fan > 0.2);
 
         /* USB */
         s += '<g data-id="usb" role="button" tabindex="0" aria-label="خرج USB" style="cursor:pointer">' +
@@ -1341,9 +1365,9 @@ var MODEL = (() => {
             '<rect x="287" y="385" width="26" height="14" rx="3" fill="' + (sw.usb && parts.usb > 0.2 ? '#73a89a' : '#e8e5e2') + '" stroke="#e3dbd5"/>' +
             '<text x="300" y="395" text-anchor="middle" font-size="6.5" fill="' + (sw.usb && parts.usb > 0.2 ? '#fff' : '#8a7d76') + '">USB</text>' +
             '<text x="300" y="416" text-anchor="middle" font-size="9" fill="' + (sw.usb ? '#5b4a44' : '#b9aea7') + '">خرج USB</text>' +
-            '<text x="300" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.usb && parts.usb > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.usb ? (parts.usb > 0.2 ? fmtW(parts.usb) : 'مطفي') : 'مفصول') + '</text>' +
+            '<text x="300" y="428" text-anchor="middle" font-size="10" font-weight="600" fill="' + (sw.usb && parts.usb > 0.2 ? '#3f322e' : '#b9aea7') + '">' + (sw.usb ? (parts.usb > 0.2 ? fmtW(parts.usb) : 'مطفي دلوقتي') : 'مفصول') + '</text>' +
             '</g>';
-        s += switchSVG(300, 452, !!sw.usb, 'مفتاح خرج USB', 'sw-usb');
+        s += switchSVG(300, 452, !!sw.usb, 'مفتاح خرج USB', 'sw-usb', parts.usb > 0.2);
 
         /* مفاتيح البطاريات */
         s += switchSVG(266, 352, !!sw.energy, 'مفتاح بطارية الطاقة', 'sw-energy');
@@ -1390,13 +1414,13 @@ var MODEL = (() => {
 
         /* المصادر */
         s += box(80, 120, 160, 70, 'بانل بولي', SYS.pvAreaPerWp ? cfg.pvWp + ' Wp' : '', 'Voc 21 · Vmp 18');
-        s += wire('M160 190 V320'); s += fuse(160, 250, 'F1 7.5A');
+        s += wire('M240 155 H270');
         s += box(270, 120, 170, 70, 'كنترولر MPPT', '18 → 12 فولت', 'كفاءة 95%');
-        s += wire('M355 190 V320');
+        s += wire('M355 190 V320'); s += fuse(355, 250, 'F1 7.5A');
         s += box(480, 120, 170, 70, 'توربين هوا', SYS.pWindRated + ' وات · PMSG', 'قطر 0.8 متر');
-        s += wire('M565 190 V320'); s += fuse(565, 250, 'F2 7.5A');
+        s += wire('M650 155 H690');
         s += box(690, 120, 170, 70, 'توحيد + بوست', '3 → 12 فولت', 'حد 6 أمبير');
-        s += wire('M775 190 V320');
+        s += wire('M775 190 V320'); s += fuse(775, 250, 'F2 7.5A');
 
         /* الحماية */
         s += '<rect x="880" y="304" width="70" height="32" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="1.2"/>' +
@@ -1415,23 +1439,23 @@ var MODEL = (() => {
         s += wire('M700 320 V400'); s += '<rect x="640" y="400" width="120" height="34" rx="6" fill="' + C.paper + '" stroke="' + C.ink3 + '" stroke-width="1.2"/>' +
             '<text x="700" y="421" text-anchor="middle" font-size="9.5" fill="' + C.ink2 + '">منظم 12 → 3.3 فولت</text>';
         s += box(660, 450, 190, 120, 'ESP32', 'Wi-Fi · Access Point', SYS.espIp);
-        s += '<text x="660" y="600" font-size="11" fill="' + C.ink2 + '">الداشبورد: http://' + SYS.espIp + '</text>';
+        s += '<text x="660" y="600" text-anchor="end" font-size="11" fill="' + C.ink2 + '">الداشبورد: http://' + SYS.espIp + '</text>';
         s += '<g><rect x="880" y="430" width="330" height="150" rx="8" fill="' + C.soft + '" stroke="' + C.ink3 + '" stroke-width="1.1"/>' +
-            '<text x="900" y="456" font-size="12.5" font-weight="600" fill="' + C.ink + '">INA219 × 4 على خط I2C</text>' +
-            '<text x="900" y="480" font-size="10.5" fill="' + C.ink2 + '">S1 · البولي: الجهد والتيار</text>' +
-            '<text x="900" y="500" font-size="10.5" fill="' + C.ink2 + '">S2 · الهوا: الجهد والتيار</text>' +
-            '<text x="900" y="520" font-size="10.5" fill="' + C.ink2 + '">S3 · بطارية الطاقة: الجهد والتيار</text>' +
-            '<text x="900" y="540" font-size="10.5" fill="' + C.ink2 + '">S4 · الأحمال: الجهد والتيار ← جهد الباص</text>' +
-            '<text x="900" y="562" font-size="10" fill="' + C.ink3 + '">مفيش حساس لوحده لجهد الباص ولا لتيار بطارية القدرة</text></g>';
+            '<text x="900" y="456" text-anchor="end" font-size="12.5" font-weight="600" fill="' + C.ink + '">INA219 × 4 على خط I2C</text>' +
+            '<text x="900" y="480" text-anchor="end" font-size="10.5" fill="' + C.ink2 + '">S1 · البولي: الجهد والتيار</text>' +
+            '<text x="900" y="500" text-anchor="end" font-size="10.5" fill="' + C.ink2 + '">S2 · الهوا: الجهد والتيار</text>' +
+            '<text x="900" y="520" text-anchor="end" font-size="10.5" fill="' + C.ink2 + '">S3 · بطارية الطاقة: الجهد والتيار</text>' +
+            '<text x="900" y="540" text-anchor="end" font-size="10.5" fill="' + C.ink2 + '">S4 · الأحمال: الجهد والتيار ← جهد الباص</text>' +
+            '<text x="900" y="562" text-anchor="end" font-size="10" fill="' + C.ink3 + '">مفيش حساس لوحده لجهد الباص ولا لتيار بطارية القدرة</text></g>';
         s += '<path d="M850 500 H880" stroke="' + C.teal + '" stroke-width="1.2" stroke-dasharray="5 4"/>';
         s += '<text x="865" y="492" text-anchor="middle" font-size="9" fill="' + C.teal + '">SDA/SCL</text>';
 
         /* الأحمال */
         var L = [
-            { name: 'لمبة 1', rating: cfg.lampW + ' وات', y: 640, fuse: 'F3 1A', sw: 'S1' },
-            { name: 'لمبة 2', rating: cfg.lampW + ' وات', y: 700, fuse: 'F4 1A', sw: 'S2' },
-            { name: 'المروحة', rating: cfg.fanW + ' وات', y: 760, fuse: 'F5 1A', sw: 'S3' },
-            { name: 'خرج USB', rating: cfg.usbW + ' وات', y: 820, fuse: 'F6 1A', sw: 'S4' }
+            { name: 'لمبة 1', rating: cfg.lampW + ' وات', y: 640, fuse: 'F3 ' + MODEL.fuseLabel(cfg.lampW), sw: 'S1' },
+            { name: 'لمبة 2', rating: cfg.lampW + ' وات', y: 700, fuse: 'F4 ' + MODEL.fuseLabel(cfg.lampW), sw: 'S2' },
+            { name: 'المروحة', rating: cfg.fanW + ' وات', y: 760, fuse: 'F5 ' + MODEL.fuseLabel(cfg.fanW), sw: 'S3' },
+            { name: 'خرج USB', rating: cfg.usbW + ' وات', y: 820, fuse: 'F6 ' + MODEL.fuseLabel(cfg.usbW), sw: 'S4' }
         ];
         s += wire('M1040 320 V640');
         L.forEach(function (l) {
@@ -1443,18 +1467,18 @@ var MODEL = (() => {
         s += '<text x="1040" y="612" text-anchor="middle" font-size="10" fill="' + C.ink3 + '">الأحمال DC</text>';
 
         /* نقاط القياس */
-        s += snode(160, 226, 'S1');
-        s += snode(565, 226, 'S2');
+        s += snode(355, 288, 'S1');
+        s += snode(775, 288, 'S2');
         s += snode(520, 360, 'S3');
         s += snode(1040, 470, 'S4');
 
         /* الدليل */
         s += '<g><rect x="80" y="640" width="420" height="150" rx="8" fill="' + C.paper + '" stroke="' + C.hair + '"/>' +
-            '<text x="100" y="666" font-size="11.5" font-weight="600" fill="' + C.ink + '">دليل الرسمة</text>' +
-            '<path d="M100 686 H140" stroke="' + C.ink + '" stroke-width="1.8" fill="none"/><text x="152" y="690" font-size="10" fill="' + C.ink2 + '">موجب DC (+)</text>' +
-            '<path d="M100 710 H140" stroke="' + C.ink3 + '" stroke-width="1.5" fill="none"/><text x="152" y="714" font-size="10" fill="' + C.ink2 + '">سالب DC (−)</text>' +
-            '<path d="M100 734 H140" stroke="' + C.teal + '" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/><text x="152" y="738" font-size="10" fill="' + C.ink2 + '">تحكم وقياس (GPIO · I2C)</text>' +
-            '<text x="100" y="766" font-size="10" fill="' + C.ink3 + '">S1–S4 = قنوات INA219 الأربع</text>' +
+            '<text x="100" y="666" text-anchor="end" font-size="11.5" font-weight="600" fill="' + C.ink + '">دليل الرسمة</text>' +
+            '<path d="M100 686 H140" stroke="' + C.ink + '" stroke-width="1.8" fill="none"/><text x="152" y="690" text-anchor="end" font-size="10" fill="' + C.ink2 + '">موجب DC (+)</text>' +
+            '<path d="M100 710 H140" stroke="' + C.ink3 + '" stroke-width="1.5" fill="none"/><text x="152" y="714" text-anchor="end" font-size="10" fill="' + C.ink2 + '">سالب DC (−)</text>' +
+            '<path d="M100 734 H140" stroke="' + C.teal + '" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/><text x="152" y="738" text-anchor="end" font-size="10" fill="' + C.ink2 + '">تحكم وقياس (GPIO · I2C)</text>' +
+            '<text x="100" y="766" text-anchor="end" font-size="10" fill="' + C.ink3 + '">S1–S4 = قنوات INA219 الأربع</text>' +
             '</g>';
         s += '</svg>';
         return s;
@@ -1668,6 +1692,7 @@ var MODEL = (() => {
             '</div>' +
             '<p class="cap strong" id="profileNote">' + profileNoteText() + '</p>';
         out += '<p class="cap strong" id="balanceSentence">' + balanceText() + '</p>';
+        out += '<p class="cap strong" id="hoursLine">' + hoursText() + '</p>';
         out += '<h3 class="sub">اليوم اللي بيتعرض</h3><div class="choices">' +
             '<button type="button" class="choice' + (state.scenario === 'clear' ? ' on' : '') + '" data-scenario="clear">يوم صافي (أبريل)</button>' +
             '<button type="button" class="choice' + (state.scenario === 'cloudy' ? ' on' : '') + '" data-scenario="cloudy">يوم غيم (ديسمبر)</button>' +
@@ -1880,6 +1905,8 @@ var MODEL = (() => {
         }).join('') + '</div>';
         out += '<p class="cap">البداية ' + state.multi.day0 + ' ' + month + '، والبطاريتين بيكملوا من يوم ليوم (مش كل يوم من الأول). ' +
             'الأيام دي بنفس مؤشر الصفاء اللي لكل يوم في قسم «الشهور» لشهر ' + month + '، بس الحساب هنا بخطوة 5 دقايق وبيبدأ من شحن البطارية اللي انت محدده فوق. ' +
+            'الهوا هنا بيتغير يوم بيوم زي الشمس، فممكن يوم يطلع هوا كتير ويوم لاحس. ' +
+            'سطر الحالة فوق معمول على يوم هوا متوسط، مش على يوم من الأيام دي. ' +
             'مش توقعات جوية ولا قياس: نفس الموديل بس متشغل ورا بعض.</p>';
         out += stripSVG(rows);
         out += '<div style="overflow-x:auto"><table class="tbl" style="min-width:430px;font-size:12.5px"><thead><tr><th>اليوم</th><th>التاريخ</th><th>الطلب</th><th>اتغذى</th><th>الناقص</th><th>أقل شحن</th><th>آخر اليوم</th></tr></thead><tbody>';
@@ -2000,6 +2027,10 @@ var MODEL = (() => {
         if (dn) dn.textContent = dayNoteText();
         var dc = $('dayCaption');
         if (dc) dc.textContent = dayCaptionText();
+        var hl = $('hoursLine');
+        if (hl) hl.textContent = hoursText();
+        var bs = $('balanceSentence');
+        if (bs) bs.textContent = balanceText();
         $('eff').innerHTML = effHTML();
         var mo = monthsHTML();
         $('monthsChoice').innerHTML = mo.choice;
