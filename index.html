@@ -452,10 +452,10 @@ var MODEL = (() => {
       // about 2 % a month
     };
   }
-  function powerBattery() {
+  function powerBattery(soc0) {
     return {
       nom: SYS.powerAh * SYS.busV,
-      soc: 0.85,
+      soc: soc0 == null ? 0.85 : soc0,
       socMin: 0.3,
       // 70 % usable for the high-rate AGM
       socMax: 1,
@@ -751,7 +751,7 @@ var MODEL = (() => {
     const steps = buildSteps(month, n, ktDay, dtMin, params, seed, true);
     const sim = {
       en: energyBattery(params.energyAh, params.socStart),
-      pw: powerBattery(),
+      pw: powerBattery(params.socPwStart),
       acc: newAcc(),
       pslow: 0,
       enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
@@ -805,7 +805,7 @@ var MODEL = (() => {
     const dtMin = 15;
     const sim = {
       en: energyBattery(params.energyAh),
-      pw: powerBattery(),
+      pw: powerBattery(params.socPwStart),
       acc: newAcc(),
       pslow: 0,
       enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
@@ -852,7 +852,7 @@ var MODEL = (() => {
     const dtMin = 15;
     const sim = {
       en: energyBattery(params.energyAh),
-      pw: powerBattery(),
+      pw: powerBattery(params.socPwStart),
       acc: newAcc(),
       pslow: 0,
       enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
@@ -909,7 +909,7 @@ var MODEL = (() => {
     const dtMin = 5;
     const sim = {
       en: energyBattery(params.energyAh, params.socStart),
-      pw: powerBattery(),
+      pw: powerBattery(params.socPwStart),
       acc: newAcc(),
       pslow: 0,
       enOn: ((_a = params.switches) == null ? void 0 : _a.energy) !== false,
@@ -976,7 +976,7 @@ var MODEL = (() => {
     var DEFAULTS = {
         lampW: 5, fanW: 15, usbW: 10, espW: 0.7,
         pvWp: 120, windW: 20, windScale: 1, loadScale: 1,
-        energyAh: 50, powerAh: 26, socStart: 80,
+        energyAh: 50, powerAh: 26, socStart: 80, socPwStart: 85,
         lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
         fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
     };
@@ -1048,6 +1048,7 @@ var MODEL = (() => {
             loadScale: cfg.loadScale,
             energyAh: cfg.energyAh,
             socStart: cfg.socStart / 100,
+            socPwStart: cfg.socPwStart / 100,
             switches: sw,
             profile: state.profile
         };
@@ -1131,7 +1132,8 @@ var MODEL = (() => {
         { group: 'البطاريات', items: [
             { key: 'energyAh', label: 'بطارية الطاقة (أمبير ساعة)', min: 5, max: 400, step: 1 },
             { key: 'powerAh', label: 'بطارية القدرة (أمبير ساعة)', min: 1, max: 100, step: 1 },
-            { key: 'socStart', label: 'شحن البطارية أول اليوم (%)', min: 50, max: 100, step: 1 }
+            { key: 'socStart', label: 'شحن بطارية الطاقة أول الدورة (%) — البطارية الكبيرة 50 أمبير', min: 50, max: 100, step: 1 },
+            { key: 'socPwStart', label: 'شحن بطارية القدرة أول الدورة (%) — البطارية الصغيرة 26 أمبير', min: 30, max: 100, step: 1 }
         ]}
     ];
 
@@ -1309,6 +1311,7 @@ var MODEL = (() => {
             '<rect x="49" y="' + (315 - 72 * pwSoc).toFixed(1) + '" width="54" height="' + (72 * pwSoc).toFixed(1) + '" rx="4" fill="#73a89a" opacity="' + (sw.power ? 0.42 : 0.16) + '"/>' +
             '<text x="76" y="272" text-anchor="middle" font-size="9" fill="#5b4a44">' + cfg.powerAh + ' أمبير ساعة</text>' +
             '<text x="76" y="288" text-anchor="middle" font-size="11" font-weight="600" fill="#3f322e">' + Math.round(p.socPw) + '%</text>' +
+            '<text x="76" y="305" text-anchor="middle" font-size="8" fill="#5b4a44">بدأ ' + nf(cfg.socPwStart, 0) + '%</text>' +
             '<text x="76" y="330" text-anchor="middle" font-size="9" fill="' + (sw.power ? '#5b4a44' : '#b9aea7') + '">' + pwText + '</text></g>';
         s += '<g data-id="batEn" role="button" tabindex="0" aria-label="بطارية الطاقة" style="cursor:pointer">' +
             '<rect x="230" y="234" width="76" height="102" fill="transparent"/>' +
@@ -1317,7 +1320,7 @@ var MODEL = (() => {
             '<rect x="239" y="' + (315 - 72 * enSoc).toFixed(1) + '" width="54" height="' + (72 * enSoc).toFixed(1) + '" rx="4" fill="#73a89a" opacity="' + (sw.energy ? 0.42 : 0.16) + '"/>' +
             '<text x="266" y="272" text-anchor="middle" font-size="9" fill="#5b4a44">' + cfg.energyAh + ' أمبير ساعة</text>' +
             '<text x="266" y="288" text-anchor="middle" font-size="11" font-weight="600" fill="#3f322e">' + Math.round(p.socEn) + '%</text>' +
-            '<text x="266" y="305" text-anchor="middle" font-size="8" fill="#5b4a44">بدأ اليوم ' + nf(cfg.socStart, 0) + '%</text>' +
+            '<text x="266" y="305" text-anchor="middle" font-size="8" fill="#5b4a44">بدأ ' + nf(cfg.socStart, 0) + '%</text>' +
             '<text x="266" y="330" text-anchor="middle" font-size="9" fill="' + (sw.energy ? '#5b4a44' : '#b9aea7') + '">' + enText + '</text></g>';
 
         /* الأسلاك */
@@ -1576,6 +1579,7 @@ var MODEL = (() => {
                 title = 'بطارية القدرة';
                 rows = [
                     ['السعة', cfg.powerAh + ' أمبير ساعة (' + nf(cfg.powerAh * 12, 0) + ' وات ساعة)'],
+                    ['شحن أول الدورة', nf(cfg.socPwStart, 0) + '%'],
                     ['الشحن', Math.round(p.socPw) + '%'],
                     ['الحالة', sw.power ? (p.pwFlow > 0.4 ? 'بتتشحن' : p.pwFlow < -0.4 ? 'بتفضي' : 'واقفة') : 'مفصولة بالمفتاح'],
                     ['الحد الأدنى', '30%'],
@@ -1709,7 +1713,7 @@ var MODEL = (() => {
 
     function dayCaptionText() {
         var st = all().steady;
-        return 'الدورة المعروضة يوم واحد في أبريل من 12 الضهر لـ 12 الضهر تاني يوم، وبتيبدأ من شحن ' + nf(cfg.socStart, 0) +
+        return 'الدورة المعروضة يوم واحد في أبريل من 12 الضهر لـ 12 الضهر تاني يوم، وبتيبدأ من شحن ' + nf(cfg.socStart, 0) + '% لبطارية الطاقة و' + nf(cfg.socPwStart, 0) +
             '% اللي انت اختارته، وكل الأرقام فوق عن اليوم ده بالظبط. لو سبت السيستم شغال كل يوم بنفس الحمل، ' +
             'الحالة المستقرة بتستقر على أرضية ' + nf(st.enSocMin * 100, 0) + '% وتبدأ اليوم منها: في الحالة المستقرة ' +
             'الحمل اللي اتغذى ' + nf(st.loadServed, 0) + ' وات ساعة والناقص ' + nf(st.unmet, 0) + ' وات ساعة.';
