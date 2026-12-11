@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>محاكي السيستم الهجين — بولي + هوا + بطاريتين 12 فولت</title>
-<meta name="description" content="محاكي ساعة بساعة لسيستم هجين 12 فولت: بولي 100 وات، توربين هوا، بطارية طاقة وبطارية قدرة، وأربع أحمال DC. كل الأرقام موديل مش قياس.">
+<meta name="description" content="محاكي ساعة بساعة لسيستم هجين 12 فولت: بولي 120 وات، توربين هوا، بطارية طاقة وبطارية قدرة، وأربع أحمال DC. كل الأرقام موديل مش قياس.">
 <style>
 :root {
   --page: #fdfcfb;
@@ -46,6 +46,15 @@ h3.sub { font-size: 13.5px; color: var(--ink-2); margin: 18px 0 8px; font-weight
 .fact { background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; padding: 9px 11px; }
 .fact-l { font-size: 12px; color: var(--ink-2); }
 .fact-v { font-size: 16px; font-weight: 600; margin-top: 2px; }
+.balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 14px; }
+.balance .b { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 10px 8px; text-align: center; }
+.balance .b-l { font-size: 11.5px; color: var(--ink-2); }
+.balance .b-v { font-size: 19px; font-weight: 700; color: var(--ink); margin-top: 3px; line-height: 1.15; }
+.balance .b-v small { display: block; font-size: 10.5px; font-weight: 500; color: var(--ink-3); }
+.balance .b-verdict { grid-column: 1 / -1; border-radius: 14px; padding: 11px 14px; text-align: center; font-size: 15.5px; font-weight: 700; color: #fff; }
+.balance .b-verdict.surplus { background: var(--teal); }
+.balance .b-verdict.deficit { background: #b04a35; }
+.balance .b-note { grid-column: 1 / -1; text-align: center; font-size: 11.5px; color: var(--ink-3); margin-top: -2px; }
 .cap { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
 .cap.strong { color: var(--ink); }
 .nums { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
@@ -123,9 +132,11 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
   <header>
     <h1>بالانس الطاقة وكفاءة السيستم الهجين</h1>
     <p class="fact">العاصمة الإدارية، 12 فولت DC</p>
-    <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 100 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
+    <p class="intro">الموديل بيحسب السيستم ساعة بساعة: بولي 120 وات، توربين هوا، بطارية طاقة 50 أمبير ساعة، وبطارية قدرة 26 أمبير ساعة، وأربع أحمال DC. حرّك الأرقام تحت وشوف البالانس والكفاءة بيتغيروا قدامك.</p>
   </header>
   <p class="build">نسخة 9 · 9 ديسمبر 2026، 5:25 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
+
+  <div id="balance" class="balance" aria-live="polite"></div>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -1002,6 +1013,12 @@ var MODEL = (() => {
     /* ---------- الموديل: أي تغيير في الأرقام يروح على SYS قبل الحساب ---------- */
     var cache = null;
     var cacheKey = '';
+    var liveTimer = null;
+    /* كل تغيير في الخانات بيتحسب على طول، والرسم بيتجمع شوية عشان الكتابة تفضل سلسة */
+    function scheduleDerived() {
+        if (liveTimer) clearTimeout(liveTimer);
+        liveTimer = setTimeout(function () { liveTimer = null; renderDerived(); }, 120);
+    }
     var multiCache = null;
     var multiKey = '';
     var MULTI_CHOICES = [3, 7, 14];
@@ -1715,6 +1732,19 @@ var MODEL = (() => {
         return head + 'الحكم: مستقر — مفيش حمل اتقطع، والشحن خلص اليوم على ' + nf(v.socEnd, 0) + '% وهو بدأ بـ' + nf(v.socStart, 0) + '%.';
     }
 
+    function balanceHTML() {
+        var v = verdictOf(day());
+        var diff = v.gen - v.demand;
+        var surplus = diff >= -0.5;
+        var col = surplus ? 'var(--teal)' : '#b04a35';
+        var dayName = state.scenario === 'clear' ? 'اليوم الصافي' : 'اليوم الغيم';
+        return '<div class="b"><div class="b-l">التوليد في اليوم</div><div class="b-v">' + nf(v.gen, 0) + '<small>وات ساعة</small></div></div>' +
+            '<div class="b"><div class="b-l">الطلب في اليوم</div><div class="b-v">' + nf(v.demand, 0) + '<small>وات ساعة</small></div></div>' +
+            '<div class="b"><div class="b-l">الفرق</div><div class="b-v" style="color:' + col + '">' + (surplus ? '+' : '−') + nf(Math.abs(diff), 0) + '<small>وات ساعة</small></div></div>' +
+            '<div class="b-verdict ' + (surplus ? 'surplus' : 'deficit') + '">' + (surplus ? 'فايض' : 'عجز') + ' ' + nf(Math.abs(diff), 0) + ' وات ساعة في اليوم</div>' +
+            '<div class="b-note">على ' + dayName + '، ومع كل تغيير في الخانات أو المفاتيح أو الساعات</div>';
+    }
+
     function verdictWhyText() {
         return 'مستقر = مفيش حمل اتقطع والشحن آخر اليوم مش أقل من اللي بدأ بيه. ' +
             'على الخافة = مفيش قطع بس البطارية نزلت لأرضيتها (50%) أو خلصت اليوم أقل من اللي بدأت بيه. ' +
@@ -2058,6 +2088,8 @@ var MODEL = (() => {
         var p = pointAt(day().series, state.hour);
         $('schematic').innerHTML = schematicSVG(p, state.hour);
         $('status').textContent = statusLine(p, state.hour);
+        var bp = $('balance');
+        if (bp) bp.innerHTML = balanceHTML();
         var vd = $('verdict');
         if (vd) vd.textContent = verdictText(verdictOf(day()));
         var vw = $('verdictWhy');
@@ -2194,7 +2226,7 @@ var MODEL = (() => {
                     state.hourAuto = true;
                     syncControls();
                 }
-                renderDerived();
+                scheduleDerived();
             }
             return;
         }
@@ -2219,6 +2251,7 @@ var MODEL = (() => {
         var t = e.target;
         if (t.classList && t.classList.contains('val')) {
             var key = t.getAttribute('data-key');
+            if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
             var bv = numFrom(t.value);
             var nv = clampVal(key, isNaN(bv) ? cfg[key] : bv);
             if (nv !== cfg[key]) { cfg[key] = nv; renderAll(); }
