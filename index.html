@@ -961,7 +961,7 @@ var MODEL = (() => {
 
     var DEFAULTS = {
         lampW: 5, fanW: 15, usbW: 10, espW: 0.7,
-        pvWp: 100, windW: 20, windScale: 1, loadScale: 1,
+        pvWp: 120, windW: 20, windScale: 1, loadScale: 1,
         energyAh: 50, powerAh: 26, socStart: 80,
         lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
         fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
@@ -1390,7 +1390,7 @@ var MODEL = (() => {
 
         /* المصادر */
         s += box(80, 120, 160, 70, 'بانل بولي', SYS.pvAreaPerWp ? cfg.pvWp + ' Wp' : '', 'Voc 21 · Vmp 18');
-        s += wire('M160 190 V320'); s += fuse(160, 250, 'F1 7.5A');
+        s += wire('M160 190 V320'); s += fuse(160, 250, 'F1 10A');
         s += box(270, 120, 170, 70, 'كنترولر MPPT', '18 → 12 فولت', 'كفاءة 95%');
         s += wire('M355 190 V320');
         s += box(480, 120, 170, 70, 'توربين هوا', SYS.pWindRated + ' وات · PMSG', 'قطر 0.8 متر');
