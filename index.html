@@ -160,9 +160,9 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
     <h2>الرسم الحي</h2>
     <div class="live-bar">
       <button type="button" id="playBtn" data-act="play">▶ شغّل اليوم</button>
-      <span class="hour">الساعة من اليوم المعروض <b id="hourOut">22:00</b></span>
+      <span class="hour">الساعة في الدورة (من 12 الضهر لـ 12 الضهر) <b id="hourOut">22:00 · قبل نص الليل</b></span>
     </div>
-    <input id="scrub" type="range" min="0" max="23.99" step="0.05" value="22" aria-label="الساعة من اليوم">
+    <input id="scrub" type="range" min="0" max="23.99" step="0.05" value="10" aria-label="الساعة في الدورة من 12 الضهر لـ 12 الضهر">
     <div id="schematic" class="schematic"></div>
     <p id="status" class="status"></p>
     <p id="verdict" class="cap strong"></p>
@@ -651,7 +651,9 @@ var MODEL = (() => {
     }
     const steps = [];
     for (let i = 0; i < count; i++) {
-      const hour = Math.floor(i / stepsPerHour);
+      const stepHour = Math.floor(i / stepsPerHour);
+      /* الدورة بتبدأ 12 الضهر وتخلص 12 الضهر تاني يوم، فالخطوة رقم i ساعتها (12 + i) على الساعة */
+      const hour = (stepHour + 12) % 24;
       const lp = loadParts(hour, month, params.loadScale, params.switches, params.profile);
       const poa = poaForHour(hour + 0.5, n, month, scale);
       const temp = airTemp(month, hour + 0.5);
@@ -659,7 +661,8 @@ var MODEL = (() => {
       const area = params.pvWp * SYS.pvAreaPerWp;
       const pdc = Math.max(0, poa * area * SYS.pvEtaStc * (1 + SYS.pvTempCoeff * (cell - 25)));
       const pvBus = pdc * SYS.etaMppt;
-      const mech = turbinePower(speeds[i], temp);
+      /* الهوا متولّد بترتيب الساعة 0..24، فبنقرا منه بداية من 12 الضهر */
+      const mech = turbinePower(speeds[(i + 12 * stepsPerHour) % count], temp);
       const convIn = Math.min(mech, SYS.windBusLimit / SYS.etaWindConv);
       steps.push({
         dtH: dtMin / 60,
@@ -1062,7 +1065,8 @@ var MODEL = (() => {
     function day() { return state.scenario === 'clear' ? all().clear : all().cloudy; }
     function month() { return state.monthKey === 'apr' ? all().apr : all().jun; }
     function pointAt(series, hour) {
-        var i = Math.min(series.length - 1, Math.max(0, Math.round(hour * 12)));
+        var off = ((hour - 12) % 24 + 24) % 24;
+        var i = Math.min(series.length - 1, Math.max(0, Math.round(off * 12)));
         return series[i];
     }
 
@@ -1705,7 +1709,7 @@ var MODEL = (() => {
 
     function dayCaptionText() {
         var st = all().steady;
-        return 'اليوم المعروض يوم واحد في أبريل بيبدأ من شحن ' + nf(cfg.socStart, 0) +
+        return 'الدورة المعروضة يوم واحد في أبريل من 12 الضهر لـ 12 الضهر تاني يوم، وبتيبدأ من شحن ' + nf(cfg.socStart, 0) +
             '% اللي انت اختارته، وكل الأرقام فوق عن اليوم ده بالظبط. لو سبت السيستم شغال كل يوم بنفس الحمل، ' +
             'الحالة المستقرة بتستقر على أرضية ' + nf(st.enSocMin * 100, 0) + '% وتبدأ اليوم منها: في الحالة المستقرة ' +
             'الحمل اللي اتغذى ' + nf(st.loadServed, 0) + ' وات ساعة والناقص ' + nf(st.unmet, 0) + ' وات ساعة.';
@@ -1902,7 +1906,7 @@ var MODEL = (() => {
         var marks = [0, 6, 12, 18, 24].map(function (h) {
             var x = pad + (h / 24) * (W - 2 * pad);
             return '<line x1="' + x.toFixed(1) + '" y1="' + pad + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad) + '" stroke="#f0eae5"/>' +
-                '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + h + '</text>';
+                '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + ((h + 12) % 24) + '</text>';
         }).join('');
         return '<div class="chart"><div class="chart-l">اليوم ' + sel.index + ' · الحمل (أحمر) والتوليد بولي + هوا (أخضر) بالوات، أعلى قيمة ' + nf(max, 0) + ' وات</div>' +
             '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
@@ -1965,7 +1969,7 @@ var MODEL = (() => {
             var marks = [0, 6, 12, 18, 24].map(function (h) {
                 var x = pad + (h / 24) * (W - 2 * pad);
                 return '<line x1="' + x.toFixed(1) + '" y1="' + pad + '" x2="' + x.toFixed(1) + '" y2="' + (H - pad) + '" stroke="#f0eae5"/>' +
-                    '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + h + '</text>';
+                    '<text x="' + x.toFixed(1) + '" y="' + (H - 1) + '" font-size="8" fill="#8a7d76" text-anchor="middle">' + ((h + 12) % 24) + '</text>';
             }).join('');
             return '<div class="chart"><div class="chart-l">' + label + '</div>' +
                 '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
@@ -2094,9 +2098,9 @@ var MODEL = (() => {
         if (vd) vd.textContent = verdictText(verdictOf(day()));
         var vw = $('verdictWhy');
         if (vw) vw.textContent = verdictWhyText();
-        $('hourOut').textContent = clock(state.hour);
+        $('hourOut').textContent = clock(state.hour) + (state.hour >= 12 ? ' · قبل نص الليل' : ' · بعد نص الليل');
         var scrub = $('scrub');
-        if (scrub) scrub.value = String(state.hour);
+        if (scrub) scrub.value = String((state.hour - 12 + 24) % 24);
     }
 
     function renderSheet() {
@@ -2238,7 +2242,7 @@ var MODEL = (() => {
             return;
         }
         if (t.id === 'scrub') {
-            state.hour = Number(t.value);
+            state.hour = (Number(t.value) + 12) % 24;
             renderLive();
         }
     });
