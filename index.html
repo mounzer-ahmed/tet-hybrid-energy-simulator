@@ -1097,18 +1097,19 @@ var MODEL = (() => {
         return series[i];
     }
 
-    function extraPeakW() {
-        return (cfg.customLoads || []).reduce(function (a, l) { return a + (Number(l.watts) || 0); }, 0);
+    function extraWh() {
+        var hh = function (a, b) { return b > a ? b - a : 24 - a + b; };
+        return (cfg.customLoads || []).reduce(function (a, l) {
+            return a + (Number(l.watts) || 0) * hh(Number(l.on) || 0, Number(l.off) || 0);
+        }, 0);
     }
     function peakW() {
-        return cfg.lampW * 2 + cfg.fanW + cfg.usbW + cfg.espW + extraPeakW();
+        return cfg.lampW * 2 + cfg.fanW + cfg.usbW + cfg.espW;
     }
-    function demandAlways() { return peakW() * 24 * cfg.loadScale; }
+    function demandAlways() { return peakW() * 24 * cfg.loadScale + extraWh() * cfg.loadScale; }
     function demandSched() {
         var h = function (a, b) { return b > a ? b - a : 24 - a + b; };
-        var extra = (cfg.customLoads || []).reduce(function (a, l) {
-            return a + (Number(l.watts) || 0) * h(Number(l.on) || 0, Number(l.off) || 0);
-        }, 0);
+        var extra = extraWh();
         return (
             (cfg.lampW * (h(cfg.lamp1On, cfg.lamp1Off) + h(cfg.lamp2On, cfg.lamp2Off)) +
                 cfg.fanW * h(cfg.fanOn, cfg.fanOff) +
@@ -2185,6 +2186,8 @@ var MODEL = (() => {
         $('status').textContent = statusLine(p, state.hour);
         var bp = $('balance');
         if (bp) bp.innerHTML = balanceHTML();
+        var bsent = $('balanceSentence');
+        if (bsent) bsent.textContent = balanceText();
         var vd = $('verdict');
         if (vd) vd.textContent = verdictText(verdictOf(day()));
         var vw = $('verdictWhy');
