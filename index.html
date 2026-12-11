@@ -46,6 +46,17 @@ h3.sub { font-size: 13.5px; color: var(--ink-2); margin: 18px 0 8px; font-weight
 .fact { background: var(--paper); border: 1px solid var(--hair); border-radius: 12px; padding: 9px 11px; }
 .fact-l { font-size: 12px; color: var(--ink-2); }
 .fact-v { font-size: 16px; font-weight: 600; margin-top: 2px; }
+.xloads { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; margin: 0 0 8px; padding: 2px; }
+.xload { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 7px 9px; }
+.xname { font: inherit; font-size: 13.5px; color: var(--ink); background: transparent; border: none; border-bottom: 1px dashed var(--hair); min-width: 0; padding: 2px 0; }
+.xnum { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-align: center; width: 52px; background: var(--soft); border: 1px solid var(--hair); border-radius: 9px; padding: 5px 6px; }
+.xrow { display: inline-flex; align-items: center; gap: 4px; }
+.xunit { font-size: 11px; color: var(--ink-3); }
+.xdel { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--hair); background: var(--paper); color: #b04a35; font-size: 17px; line-height: 1; cursor: pointer; }
+.addload { margin: 0 0 8px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.q-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 8px 11px; font-size: 12.5px; color: var(--ink-2); }
+.q-item input { width: 66px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); text-align: center; background: var(--soft); border: 1px solid var(--hair); border-radius: 9px; padding: 5px 6px; }
 .balance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 14px; }
 .balance .b { background: var(--paper); border: 1px solid var(--hair); border-radius: 14px; padding: 10px 8px; text-align: center; }
 .balance .b-l { font-size: 11.5px; color: var(--ink-2); }
@@ -137,6 +148,11 @@ footer { border-top: 1px solid var(--hair); padding-top: 14px; font-size: 12px; 
   <p class="build">نسخة 9 · 9 ديسمبر 2026، 5:25 مساءً · الموديل كله جوه الصفحة، ومفيش أي حاجة بتتبعت من هنا.</p>
 
   <div id="balance" class="balance" aria-live="polite"></div>
+
+  <div class="quick" id="quick">
+    <label class="q-item"><span>قوة البولي (وات بيك)</span><input class="val" type="text" inputmode="decimal" data-key="pvWp" value="120" aria-label="قوة البولي (وات بيك)"></label>
+    <label class="q-item"><span>قدرة التوربين (وات)</span><input class="val" type="text" inputmode="decimal" data-key="windW" value="20" aria-label="قدرة التوربين (وات)"></label>
+  </div>
 
   <section>
     <h2>النتيجة دلوقتي</h2>
@@ -431,10 +447,17 @@ var MODEL = (() => {
     const lamp2 = on("lamp2") && (always || inWindow(SYS.sched.lamp2)) ? SYS.lampW * scale : 0;
     const fan = on("fan") && (always || inWindow(SYS.sched.fan)) ? SYS.fanW * scale : 0;
     const usb = on("usb") && (always || inWindow(SYS.sched.usb)) ? SYS.usbW * scale : 0;
-    return { lamp1, lamp2, fan, usb, esp: SYS.electronicsW * scale };
+    const extras = [];
+    let extra = 0;
+    (SYS.extra || []).forEach((l) => {
+      const w = inWindow([l.on, l.off]) ? l.watts * scale : 0;
+      extras.push({ name: l.name, watts: w, set: l.watts });
+      extra += w;
+    });
+    return { lamp1, lamp2, fan, usb, esp: SYS.electronicsW * scale, extra, extras };
   }
   function sumParts(p) {
-    return p.lamp1 + p.lamp2 + p.fan + p.usb + p.esp;
+    return p.lamp1 + p.lamp2 + p.fan + p.usb + p.esp + (p.extra || 0);
   }
   function energyBattery(ah, soc0) {
     return {
@@ -976,7 +999,7 @@ var MODEL = (() => {
     var DEFAULTS = {
         lampW: 5, fanW: 15, usbW: 10, espW: 0.7,
         pvWp: 120, windW: 20, windScale: 1, loadScale: 1,
-        energyAh: 50, powerAh: 26, socStart: 80, socPwStart: 85,
+        energyAh: 50, powerAh: 26, socStart: 80, socPwStart: 85, customLoads: [],
         lamp1On: 18, lamp1Off: 24, lamp2On: 18, lamp2Off: 24,
         fanOn: 11, fanOff: 19, usbOn: 19, usbOff: 23
     };
@@ -1039,6 +1062,9 @@ var MODEL = (() => {
             fan: [cfg.fanOn, cfg.fanOff],
             usb: [cfg.usbOn, cfg.usbOff]
         };
+        SYS.extra = (cfg.customLoads || []).map(function (l) {
+            return { name: l.name || 'حمل', watts: Math.max(0, Number(l.watts) || 0), on: Number(l.on) || 0, off: Number(l.off) || 0 };
+        });
     }
 
     function params() {
@@ -1218,7 +1244,11 @@ var MODEL = (() => {
             { id: 'usb', name: 'خرج USB', cx: 300, w: parts.usb }
         ];
 
-        var s = '<svg viewBox="0 0 340 486" role="img" aria-label="السيستم وهو شغال: بانل، توربين، بطاريات، وأحمال">';
+        var extras = parts.extras || [];
+        var shown = extras.slice(0, 8);
+        var xRows = Math.ceil(shown.length / 2);
+        var xH = extras.length ? 26 + xRows * 15 + (extras.length > shown.length ? 14 : 0) : 0;
+        var s = '<svg viewBox="0 0 340 ' + (486 + (xH ? xH + 8 : 0)) + '" role="img" aria-label="السيستم وهو شغال: بانل، توربين، بطاريات، وأحمال">';
         s += '<defs>' +
             '<radialGradient id="sunGlow"><stop offset="0%" stop-color="#f0c05a" stop-opacity="0.85"/><stop offset="100%" stop-color="#f0c05a" stop-opacity="0"/></radialGradient>' +
             '<radialGradient id="lampGlow"><stop offset="0%" stop-color="#f6d98c" stop-opacity="0.75"/><stop offset="100%" stop-color="#f6d98c" stop-opacity="0"/></radialGradient>' +
@@ -1387,6 +1417,18 @@ var MODEL = (() => {
         s += '<text x="170" y="472" text-anchor="middle" font-size="9" fill="#7a6a63">' +
             (p.dump > 0.5 ? 'مترمي دلوقتي: ' + fmtW(p.dump) : 'مترمي دلوقتي: 0 وات') + ' · ' +
             (p.unmet > 0.5 ? 'حمل مش متغذّي: ' + fmtW(p.unmet) : 'حمل مش متغذّي: 0 وات') + '</text>';
+        if (extras.length) {
+            s += '<g><rect x="18" y="490" width="304" height="' + xH + '" rx="8" fill="#fdfcfb" stroke="#e3dbd5"/>' +
+                '<text x="170" y="504" text-anchor="middle" font-size="9" fill="#5b4a44">أحمال انت ضفتها · ' + fmtW(parts.extra || 0) + '</text>' +
+                shown.map(function (l, i) {
+                    var col = i % 2, row = Math.floor(i / 2);
+                    var x = col === 0 ? 30 : 176;
+                    var y = 520 + row * 15;
+                    return '<text x="' + x + '" y="' + y + '" font-size="8.5" fill="' + (l.watts > 0.2 ? '#3f322e' : '#8a7d76') + '">' + esc(l.name) + ' · ' + (l.watts > 0.2 ? fmtW(l.watts) : 'مطفي') + '</text>';
+                }).join('') +
+                (extras.length > shown.length ? '<text x="170" y="' + (520 + xRows * 15) + '" text-anchor="middle" font-size="8" fill="#8a7d76">+' + (extras.length - shown.length) + ' كمان</text>' : '') +
+                '</g>';
+        }
         s += '</svg>';
         return s;
     }
@@ -1608,9 +1650,12 @@ var MODEL = (() => {
                     ['لمبة 2', sw.lamp2 ? fmtW(parts.lamp2) : 'مفصولة'],
                     ['المروحة', sw.fan ? fmtW(parts.fan) : 'مفصولة'],
                     ['خرج USB', sw.usb ? fmtW(parts.usb) : 'مفصول'],
-                    ['ESP32 والحساسات', fmtW(parts.esp)],
-                    ['المجموع', fmtW(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp)]
+                    ['ESP32 والحساسات', fmtW(parts.esp)]
                 ];
+                (parts.extras || []).forEach(function (l) {
+                    rows.push([l.name, l.watts > 0.2 ? fmtW(l.watts) : 'مطفي']);
+                });
+                rows.push(['المجموع', fmtW(parts.lamp1 + parts.lamp2 + parts.fan + parts.usb + parts.esp + (parts.extra || 0))]);
                 curve = { label: 'الحمل الكلي على مدار اليوم، وات', get: function (x) { return x.load; }, max: 120 };
                 break;
             case 'lamp1':
@@ -1678,6 +1723,38 @@ var MODEL = (() => {
     }
 
     /* ============================ بناء أجزاء الصفحة ============================ */
+    function esc(t) {
+        return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function addLoad() {
+        cfg.customLoads = (cfg.customLoads || []).slice();
+        var n = cfg.customLoads.length + 1;
+        cfg.customLoads.push({ name: 'حمل ' + n, watts: 5, on: 18, off: 23 });
+        renderExtraLoads();
+        renderAll();
+    }
+
+    function renderExtraLoads() {
+        var host = $('extraLoads');
+        if (!host) return;
+        var list = cfg.customLoads || [];
+        if (!list.length) {
+            host.innerHTML = '<p class="cap">مفيش أحمال زيادة. دوس «＋ ضيف حمل» وتكتب اسمها وقدتها والساعات اللي بتشتغل فيها، وبتتحسب في الرسمة والبالانس والحكم زي أي حمل تاني.</p>';
+            return;
+        }
+        host.innerHTML = list.map(function (l, i) {
+            return '<div class="xload">' +
+                '<input class="xname" type="text" data-ename="' + i + '" value="' + esc(l.name) + '" aria-label="اسم الحمل ' + (i + 1) + '">' +
+                '<span class="xrow"><input class="xnum" type="text" inputmode="decimal" data-ekey="' + i + ':watts" value="' + l.watts + '" aria-label="قدرة الحمل ' + (i + 1) + ' بالوات"><span class="xunit">وات</span></span>' +
+                '<span class="xrow"><span class="xunit">من</span><input class="xnum" type="text" inputmode="decimal" data-ekey="' + i + ':on" value="' + l.on + '" aria-label="ساعة بداية الحمل ' + (i + 1) + '"><span class="xunit">لـ</span><input class="xnum" type="text" inputmode="decimal" data-ekey="' + i + ':off" value="' + l.off + '" aria-label="ساعة نهاية الحمل ' + (i + 1) + '"></span>' +
+                '<button type="button" class="xdel" data-eremove="' + i + '" aria-label="شيل الحمل ' + (i + 1) + '">×</button>' +
+                '</div>';
+        }).join('');
+    }
+
     function controlsHTML() {
         var out = '<p class="cap">كل رقم هنا بتغيّره بنفسك: دوس على الزر الأخضر − أو +، أو دوس على الرقم واكتب الجديد. الرسمة والجداول والشهور والبالانس كلهم بيتحسبوا من جديد على طول.</p>';
         FIELDS.forEach(function (g) {
@@ -1694,6 +1771,8 @@ var MODEL = (() => {
             out += '</div>';
             if (g.note) out += '<p class="cap">' + g.note + '</p>';
         });
+        out += '<h3 class="sub">أحمال انت ضفتها</h3><div id="extraLoads" class="xloads"></div>' +
+            '<button type="button" class="choice addload" data-act="addload">＋ ضيف حمل</button>';
         out += '<p class="cap">لوحة ESP32 واحدة على Access Point بعنوان <span dir="ltr">http://' + SYS.espIp +
             '</span>، وأربع قنوات قياس INA219: S1 · S2 · S3 · S4. السحب فوق (' + nf(cfg.espW, 1) + ' وات) محسوب جوه الحمل.</p>';
         out += '<button type="button" class="reset" data-act="reset">رجّع كل القيم الافتراضية</button>';
@@ -2065,7 +2144,7 @@ var MODEL = (() => {
 
     /** يحدّث أزرار الاختيار والجملة والقيم من غير ما يلمس الخانة اللي بتتكتب فيها. */
     function syncControls() {
-        document.querySelectorAll('#controls [data-key]').forEach(function (el) {
+        document.querySelectorAll('[data-key]').forEach(function (el) {
             var k = el.getAttribute('data-key');
             var want = k === 'loadScale' ? String(cfg.loadScale) : String(cfg[k]);
             if (el.value !== want) el.value = want;
@@ -2192,8 +2271,10 @@ var MODEL = (() => {
         if ((el = t.closest('[data-step]'))) return; /* handled on pointerdown */
         if ((el = t.closest('[data-act]'))) {
             var act = el.getAttribute('data-act');
+            if (act === 'addload') { addLoad(); return; }
             if (act === 'reset') {
                 Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
+                cfg.customLoads = [];
                 if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
                 renderAll();
             } else if (act === 'play') { play(); }
@@ -2205,6 +2286,12 @@ var MODEL = (() => {
         if ((el = t.closest('[data-mday]'))) { state.multi.sel = Number(el.getAttribute('data-mday')); renderDerived(); return; }
         if ((el = t.closest('[data-scenario]'))) { state.scenario = el.getAttribute('data-scenario'); renderAll(); return; }
         if ((el = t.closest('[data-month]'))) { state.monthKey = el.getAttribute('data-month'); renderAll(); return; }
+        if ((el = t.closest('[data-eremove]'))) {
+            cfg.customLoads.splice(Number(el.getAttribute('data-eremove')), 1);
+            renderExtraLoads();
+            renderAll();
+            return;
+        }
         if ((el = t.closest('[data-plan-open]'))) { openPlan(); return; }
         if ((el = t.closest('[data-plan-close]'))) { closePlan(); return; }
         if ((el = t.closest('[data-sheet-close]'))) { closeSheet(); return; }
@@ -2224,6 +2311,25 @@ var MODEL = (() => {
 
     document.addEventListener('input', function (e) {
         var t = e.target;
+        var ek = t.getAttribute && t.getAttribute('data-ekey');
+        if (ek) {
+            var ep = ek.split(':'), li = (cfg.customLoads || [])[Number(ep[0])];
+            if (!li) return;
+            var ev = numFrom(t.value);
+            if (!isNaN(ev)) {
+                if (ep[1] === 'watts') li.watts = Math.max(0, Math.min(500, Math.round(ev * 100) / 100));
+                else if (ep[1] === 'on') li.on = Math.max(0, Math.min(24, Math.round(ev)));
+                else if (ep[1] === 'off') li.off = Math.max(0, Math.min(24, Math.round(ev)));
+                scheduleDerived();
+            }
+            return;
+        }
+        var en = t.getAttribute && t.getAttribute('data-ename');
+        if (en) {
+            var ln = (cfg.customLoads || [])[Number(en)];
+            if (ln) { ln.name = String(t.value).slice(0, 28); scheduleDerived(); }
+            return;
+        }
         if (t.classList && t.classList.contains('val')) {
             var key = t.getAttribute('data-key');
             var v = numFrom(t.value);
@@ -2269,7 +2375,9 @@ var MODEL = (() => {
 
     /* ============================== الإقلاع ============================== */
     $('assumptions').innerHTML = assumptionsHTML();
+    cfg.customLoads = [];
     $('controls').innerHTML = controlsHTML();
+    renderExtraLoads();
     renderAll();
 })();
 
