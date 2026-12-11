@@ -1097,17 +1097,23 @@ var MODEL = (() => {
         return series[i];
     }
 
+    function extraPeakW() {
+        return (cfg.customLoads || []).reduce(function (a, l) { return a + (Number(l.watts) || 0); }, 0);
+    }
     function peakW() {
-        return cfg.lampW * 2 + cfg.fanW + cfg.usbW + cfg.espW;
+        return cfg.lampW * 2 + cfg.fanW + cfg.usbW + cfg.espW + extraPeakW();
     }
     function demandAlways() { return peakW() * 24 * cfg.loadScale; }
     function demandSched() {
         var h = function (a, b) { return b > a ? b - a : 24 - a + b; };
+        var extra = (cfg.customLoads || []).reduce(function (a, l) {
+            return a + (Number(l.watts) || 0) * h(Number(l.on) || 0, Number(l.off) || 0);
+        }, 0);
         return (
             (cfg.lampW * (h(cfg.lamp1On, cfg.lamp1Off) + h(cfg.lamp2On, cfg.lamp2Off)) +
                 cfg.fanW * h(cfg.fanOn, cfg.fanOff) +
                 cfg.usbW * h(cfg.usbOn, cfg.usbOff) +
-                cfg.espW * 24) *
+                cfg.espW * 24 + extra) *
             cfg.loadScale
         );
     }
@@ -1422,9 +1428,11 @@ var MODEL = (() => {
                 '<text x="170" y="504" text-anchor="middle" font-size="9" fill="#5b4a44">أحمال انت ضفتها · ' + fmtW(parts.extra || 0) + '</text>' +
                 shown.map(function (l, i) {
                     var col = i % 2, row = Math.floor(i / 2);
-                    var x = col === 0 ? 30 : 176;
+                    var x = col === 0 ? 95 : 245;
                     var y = 520 + row * 15;
-                    return '<text x="' + x + '" y="' + y + '" font-size="8.5" fill="' + (l.watts > 0.2 ? '#3f322e' : '#8a7d76') + '">' + esc(l.name) + ' · ' + (l.watts > 0.2 ? fmtW(l.watts) : 'مطفي') + '</text>';
+                    var nm = String(l.name || 'حمل');
+                    if (nm.length > 12) nm = nm.slice(0, 12) + '…';
+                    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="8.5" fill="' + (l.watts > 0.2 ? '#3f322e' : '#8a7d76') + '">' + esc(nm) + ' · ' + (l.watts > 0.2 ? fmtW(l.watts) : 'مطفي') + '</text>';
                 }).join('') +
                 (extras.length > shown.length ? '<text x="170" y="' + (520 + xRows * 15) + '" text-anchor="middle" font-size="8" fill="#8a7d76">+' + (extras.length - shown.length) + ' كمان</text>' : '') +
                 '</g>';
