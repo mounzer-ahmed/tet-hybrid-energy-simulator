@@ -1,7 +1,28 @@
-# محاكي السيستم الهجين — بولي + هوا + بطاريتين 12 فولت
+# 12 V hybrid energy simulator: PV, wind and two batteries
+
+An offline simulator of a small 12 V DC hybrid system that runs in the browser from one file. It models a 120 Wp PV panel with an MPPT controller, a 20 W wind turbine with rectifier and boost converter, a 12 V 50 Ah energy battery, a 12 V 26 Ah power battery on its own bidirectional converter, and four DC loads (two lamps, a fan, a USB outlet) metered by an ESP32 with four INA219 channels.
+
+Every number is computed in the page, hour by hour, for a day, a month and a year.
+
+**Live page:** https://mounzer-ahmed.github.io/tet-hybrid-energy-simulator/
+
+![The live system drawing](preview.png)
+
+- Animated drawing of every component. Each one shows its own state and power, and the bus shows voltage and current.
+- Every value is editable with minus and plus buttons or by typing: each load's watts, panel Wp, turbine watts, a wind speed multiplier, both battery capacities, the starting state of charge, and the hours each load runs.
+- Play the day as an 18 second animation with a scrubbable timeline.
+- Real switches under each load and each battery. They disconnect the branch, and the balance, the tables and the verdict follow.
+- Click any component for its detail sheet at the selected hour, with that component's curve for the day.
+- April and June as full months with tables and charts, plus a clear day, a cloudy day and the whole year.
+- A full plan-view wiring drawing with fuses and breaker, zoomable and pannable.
+- ESP32 on its own access point at `192.168.4.1` with four INA219 channels: S1 PV, S2 wind, S3 energy battery, S4 loads.
+
+The numbers are a model, not measurements. Sun, wind and temperature come from NASA POWER monthly averages for a grid cell near the site, the sky is a clear-sky model, and the turbine is capped at 20 W because that is what the setup delivers in practice. The assumptions are listed in Arabic below.
+
+## الشرح بالعربي
 
 محاكي بسيط بيشتغل في المتصفح على طول، من غير تثبيت ولا إنترنت. بيمثل سيستم 12 فولت DC فيه:
-بانل بولي 100 وات بكنترولر MPPT، توربين هوا 20 وات بموحّد وبوست، بطارية طاقة 12 فولت 50 أمبير ساعة،
+بانل بولي 120 وات بكنترولر MPPT، توربين هوا 20 وات بموحّد وبوست، بطارية طاقة 12 فولت 50 أمبير ساعة،
 بطارية قدرة 12 فولت 26 أمبير ساعة على كونفرتر ثنائي الاتجاه لوحدها، وأربع أحمال DC (لمبتين، مروحة، خرج USB)
 مع لوحة ESP32 بتقيس أربع قنوات.
 
@@ -60,18 +81,14 @@
 الصفحة فيها قسم بيشغّل الموديل على 7 أيام ورا بعض (3 أو 14 كمان): البطاريتين بيكملوا من يوم ليوم، والطقس بيتبدل يوم بيوم بنفس مؤشر الصفاء اللي في قسم الشهور. فيه جدول لكل يوم بالطلب واللي اتغذى والناقص وأقل شحن وشحن آخر اليوم، ورسمة شحن على مدار الأيام بخط فاصل ورقم لكل يوم، ودوس على أي يوم تشوفه لوحده ببياناته ورسمته.
 الحساب هناك بخطوة 5 دقايق، وبيبدأ من شحن البطارية اللي انت محدده، والأرقام دي موديل مش توقعات جوية.
 
+
 ## البالانس بالأرقام (يوم صافي في أبريل، الإعدادات الافتراضية)
 
-اليوم المعروض يوم واحد بيبدأ من شحن البطارية اللي انت مختاره (افتراضي 80%)، وكل أرقام الصفحة عنه.
-وفي نفس المكان الصفحة بتقول الحالة المستقرة: لو سبت السيستم شغال كل يوم بنفس الحمل.
+اليوم المعروض يوم واحد بيبدأ من شحن البطارية اللي انت مختاره (افتراضي 80% لبطارية الطاقة و85% لبطارية القدرة)، وكل أرقام الصفحة عنه. وفي نفس المكان الصفحة بتقول الحالة المستقرة: لو سبت السيستم شغال كل يوم بنفس الحمل.
 
-- التوليد: بولي **655** وات ساعة + هوا **177** وات ساعة = **832** وات ساعة في اليوم.
-- «كله شغال 24 ساعة» من شحن 80%: الحمل **857** وات ساعة، اللي اتغذى **857**، مفيش ناقص، وأقل شحن **50%** للطاقة و**49%** للقدرة.
-- نفس اليوم في الحالة المستقرة (كل يوم بنفس الحمل): اللي اتغذى **701** والناقص **156**، لأن التوليد **832** أقل من الحمل،
-  فأي سعة بطارية بتأجل المشكلة مش بتحلها. عشان يستمر لازم المصادر تزيد.
-- وضع «الجدول اليومي» من شحن 80%: الحمل **237** وات ساعة، كله اتغذى، **350** وات ساعة بترمي، وأقل شحن **79%**.
-- عند **260 وات بيك** مع 50 أمبير ساعة الحمل كله بيتغذى حتى في الحالة المستقرة (وبيفضل **734** وات ساعة تترمي)،
-  و**150 وات بيك + 60 أمبير ساعة** كمان بتغطي. لو البولي 100 وات زي ما هو، **30 أمبير ساعة** تكفي ليوم واحد بس من شحن 80%.
+- التوليد: بولي **786** وات ساعة + هوا **177** وات ساعة = **963** وات ساعة في اليوم.
+- «كله شغال 24 ساعة» من شحن 80%: الحمل **857** وات ساعة، اللي اتغذى **857**، مفيش حمل اتقطع، والفايض **106** وات ساعة، وأقل شحن للبطارية **50%**.
+- الحالة المستقرة (كل يوم بنفس الحمل): اللي اتغذى **794** وات ساعة والناقص **63** وات ساعة، وأقل شحن بيستقر على أرضية 50%. يعني المصادر لوحدها مش كفاية لتغطية 857 وات ساعة كل يوم، وأي زيادة في سعة البطارية بتأجل النقص مش بتحله.
 
 ## عايز تغيّر الأرقام من الكود؟
 
