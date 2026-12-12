@@ -6,7 +6,7 @@ Every number is computed in the page, hour by hour, for a day, a month and a yea
 
 **Live page:** https://mounzer-ahmed.github.io/tet-hybrid-energy-simulator/
 
-![The live system drawing](preview.png)
+![The live system drawing](https://github.com/user-attachments/assets/54496b0b-c90f-49b6-be98-8c75a0ac16fd)
 
 - Animated drawing of every component. Each one shows its own state and power, and the bus shows voltage and current.
 - Every value is editable with minus and plus buttons or by typing: each load's watts, panel Wp, turbine watts, a wind speed multiplier, both battery capacities, the starting state of charge, and the hours each load runs.
